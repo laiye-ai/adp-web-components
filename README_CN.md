@@ -14,14 +14,14 @@
 在使用前端打包工具的项目中运行（Node.js 22+）：
 
 ```sh
-npm install git+https://github.com/laiye-ai/adp-web-components.git
+npm install @laiye-adp/web-components
 ```
 
 按需导入组件：
 
 ```js
-import "adp-viewer-js";
-import "adp-viewer-js/collaboration-review";
+import "@laiye-adp/web-components/document-viewer";
+import "@laiye-adp/web-components/collaboration-review";
 ```
 
 普通 HTML 页面也可以直接加载 ES 模块。将本仓库根目录的 JS、CSS 文件及 `assets/`、`vendor/` 目录按原结构部署到同源静态目录，如 `/adp-viewer-js/`。直接预览 PDF 的配置见下文。
@@ -61,7 +61,7 @@ PDF 结果若提供同一次处理的分页预览，组件优先使用 `pages[].
 ### 与三种服务端 SDK 配合
 
 ```text
-浏览器 adp-viewer-js ──POST /adp-sdk──> 业务服务中的 Viewer Handler
+浏览器文档查看组件 ──POST /adp-sdk──> 业务服务中的 Viewer Handler
                      ──GET 预览地址──> 业务服务中的文件访问接口
                                            │
                                       ADP 服务端 SDK
@@ -244,7 +244,7 @@ adp-document-viewer {
 </script>
 ```
 
-使用 npm 包时导入 `adp-viewer-js/collaboration-review`。设置 `transport="sdk"` 后，组件与文档画布共用同源 SDK 入口（默认 `/adp-sdk`，也可通过 `endpoint` 指定）：
+使用 npm 包时导入 `@laiye-adp/web-components/collaboration-review`。设置 `transport="sdk"` 后，组件与文档画布共用同源 SDK 入口（默认 `/adp-sdk`，也可通过 `endpoint` 指定）：
 
 | 动作 | 请求体 | 作用 |
 | --- | --- | --- |
@@ -295,3 +295,7 @@ adp-document-viewer {
 ### PDF 与位置坐标
 
 图片预览直接使用浏览器能力。Python HTML 示例在本目录运行 `npm ci` 后可以渲染 PDF 页面并叠加标记。其他集成可将 PDF 渲染依赖的发布目录作为同源静态资源，例如 `/assets/pdf/`，然后设置 `pdf-base="/assets/pdf/"`。该目录应包含依赖原有的 `build`、`cmaps`、`standard_fonts` 和 `wasm` 子目录。也可以设置 `viewer.pdfLoader` 注入返回 `{ getDocument(url) }` 的异步函数。组件可在 PDF 渲染依赖不可用时使用浏览器预览，支持页级跳转。无准确预览坐标时，不保证字段框选；不能用 PDF 物理尺寸直接替代像素坐标对应的页图尺寸。
+
+## 许可证
+
+[来也商业许可证](LICENSE)

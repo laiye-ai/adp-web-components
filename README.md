@@ -14,14 +14,14 @@ Two native Web Components for working with Laiye ADP document results in plain H
 In an application that uses a JavaScript bundler, install the library with Node.js 22 or later.
 
 ```sh
-npm install git+https://github.com/laiye-ai/adp-web-components.git
+npm install @laiye-adp/web-components
 ```
 
 Import the entry point for the component you use.
 
 ```js
-import "adp-viewer-js";
-import "adp-viewer-js/collaboration-review";
+import "@laiye-adp/web-components/document-viewer";
+import "@laiye-adp/web-components/collaboration-review";
 ```
 
 For plain HTML, serve the top-level JavaScript and CSS files alongside the `assets/` and `vendor/` directories, preserving their relative paths. The examples below use `/adp-viewer-js/` as the static directory.
@@ -79,3 +79,7 @@ python examples/python-html/server.py --region cn --port 8765
 ```
 
 Open the [local example](http://127.0.0.1:8765/) to try both components. Use `--region global` for a Global account. The example calls ADP when you run document processing or submit a review.
+
+## License
+
+[Laiye commercial license](LICENSE)

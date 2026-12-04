@@ -1,4 +1,3 @@
-import "./document-viewer.js";
 import { createReviewWorkbook } from "./export-review-xlsx.js";
 
 const states = {
@@ -529,7 +528,7 @@ export class AdpCollaborationReview extends HTMLElement {
     const empty = this.#ui["preview-empty"];
     const native = this.#ui["native-preview"];
     native.hidden = !this.#nativeKind;
-    this.#ui.viewer.hidden = Boolean(this.#nativeKind) || !hasPreview;
+    this.#ui.viewer.hidden = true;
     empty.hidden = Boolean(this.#nativeKind) || Boolean(hasPreview);
     empty.textContent = "没有可用的文件预览。可查看 PDF、PNG、JPEG、Markdown 和 Excel。";
     if (this.#nativeKind) {
@@ -550,13 +549,17 @@ export class AdpCollaborationReview extends HTMLElement {
       }
     }
     empty.hidden = Boolean(hasPreview);
-    this.#ui.viewer.hidden = !hasPreview;
     if (hasPreview) {
-      const pdfBase = this.getAttribute("pdf-base");
-      if (pdfBase) this.#ui.viewer.setAttribute("pdf-base", pdfBase);
-      if (this.pdfLoader) this.#ui.viewer.pdfLoader = this.pdfLoader;
       try {
-        await this.#ui.viewer.show(renderable);
+        await import("./document-viewer.js");
+        if (this.#task !== task) return;
+        const viewer = this.#ui.viewer;
+        customElements.upgrade(viewer);
+        const pdfBase = this.getAttribute("pdf-base");
+        if (pdfBase) viewer.setAttribute("pdf-base", pdfBase);
+        if (this.pdfLoader) viewer.pdfLoader = this.pdfLoader;
+        viewer.hidden = false;
+        await viewer.show(renderable);
       } catch {
         if (this.#task !== task) return;
         this.#ui.viewer.hidden = true;

@@ -1,6 +1,6 @@
 # 普通 HTML + Python SDK 案例
 
-本案例属于 `adp-viewer-js` 项目。浏览器使用原生文档查看和协同审核组件，业务层使用 Python SDK；无需前端框架或 Python Web 框架。
+浏览器使用原生文档查看和协同审核组件，业务层使用 Python SDK；无需前端框架或 Python Web 框架。
 
 ## 启动
 

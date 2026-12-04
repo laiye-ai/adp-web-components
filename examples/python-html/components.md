@@ -14,7 +14,7 @@
 以下示例适用于 Vite 等会解析 npm 裸模块导入的构建项目，不适合直接将 JS 文件作为未构建的浏览器脚本打开。要求 Node.js 22 或更高版本。
 
 ```sh
-npm install git+https://github.com/laiye-ai/adp-web-components.git
+npm install @laiye-adp/web-components
 ```
 
 两组件均支持 `pdf-base`。如需直接预览 PDF，在项目根目录执行以下命令，将 PDF 资源部署到 Vite 的 `public` 目录：
@@ -46,7 +46,7 @@ node -e "const fs = require('node:fs'); fs.mkdirSync('public/assets/pdf', { recu
 `src/main.js`：
 
 ```js
-import 'adp-viewer-js';
+import '@laiye-adp/web-components/document-viewer';
 
 await customElements.whenDefined('adp-document-viewer');
 const viewer = document.querySelector('#viewer');
@@ -120,7 +120,7 @@ try {
 `src/review.js`：
 
 ```js
-import 'adp-viewer-js/collaboration-review';
+import '@laiye-adp/web-components/collaboration-review';
 
 await customElements.whenDefined('adp-collaboration-review');
 const review = document.querySelector('#review');
@@ -168,8 +168,8 @@ try {
 
 ```jsx
 import React, { createElement, useEffect, useRef } from 'react';
-import 'adp-viewer-js';
-import 'adp-viewer-js/collaboration-review';
+import '@laiye-adp/web-components/document-viewer';
+import '@laiye-adp/web-components/collaboration-review';
 
 // resultRef: 业务接口返回的 { kind: 'parse' | 'extract', id: '...' }
 // taskId: 当前用户有权审核的协同任务 ID
@@ -276,8 +276,8 @@ export default defineConfig({
 ```vue
 <script setup>
 import { onBeforeUnmount, onMounted, ref } from 'vue';
-import 'adp-viewer-js';
-import 'adp-viewer-js/collaboration-review';
+import '@laiye-adp/web-components/document-viewer';
+import '@laiye-adp/web-components/collaboration-review';
 
 const viewer = ref(null);
 const review = ref(null);

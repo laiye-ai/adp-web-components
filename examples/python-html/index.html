@@ -26,11 +26,11 @@
         <div class="feature-grid"><article class="feature-card component-card"><div class="feature-icon" aria-hidden="true">📄</div><h3>文档画布联动</h3><p>展示原文、Markdown 与抽取结果，点击字段或区域即可双向定位。</p><div class="feature-card-footer"><code>&lt;adp-document-viewer&gt;</code><a href="#document-demo">体验文档处理 <span aria-hidden="true">→</span></a></div></article><article class="feature-card component-card"><div class="feature-icon" aria-hidden="true">✅</div><h3>人机协同审核</h3><p>加载指定审核任务，在原文旁修改字段、核对表格并提交审核。</p><div class="feature-card-footer"><code>&lt;adp-collaboration-review&gt;</code><a href="#review-demo">体验人机协同 <span aria-hidden="true">→</span></a></div></article></div>
       </section>
       <section class="doc-section" id="quick-start"><div class="section-kicker">GET STARTED <span>02</span></div><h2>安装与接入</h2><p class="section-lead">以下以 Vite 等支持 npm 导入的前端构建项目为例，通过业务服务的同源接口读取数据。两个接入示例展示各自独立的入口文件。</p>
-        <div class="step-title"><span>01</span><div><h3>安装组件</h3><p>安装组件库后，按需导入文档查看或人机协同组件。</p></div></div><pre class="code-block"><code>npm install git+https://github.com/laiye-ai/adp-web-components.git</code></pre>
+        <div class="step-title"><span>01</span><div><h3>安装组件</h3><p>安装组件库后，按需导入文档查看或人机协同组件。</p></div></div><pre class="code-block"><code>npm install @laiye-adp/web-components</code></pre>
         <div class="step-title"><span>02</span><div><h3>展示文档结果</h3><p>导入后注册自定义元素，使用后端提供的结果引用加载。<code>kind</code> 为 <code>parse</code> 或 <code>extract</code>。</p></div></div><pre class="code-block"><code>&lt;!-- index.html --&gt;
 &lt;adp-document-viewer id=&quot;viewer&quot; endpoint=&quot;/adp-sdk&quot; pdf-base=&quot;/assets/pdf/&quot;&gt;&lt;/adp-document-viewer&gt;
 &lt;script type=&quot;module&quot; src=&quot;/src/main.js&quot;&gt;&lt;/script&gt;</code></pre><pre class="code-block"><code>// src/main.js（由前端构建工具处理 npm 依赖）
-import &#x27;adp-viewer-js&#x27;;
+import &#x27;@laiye-adp/web-components/document-viewer&#x27;;
 
 await customElements.whenDefined(&#x27;adp-document-viewer&#x27;);
 const viewer = document.querySelector(&#x27;#viewer&#x27;);
@@ -42,7 +42,7 @@ await viewer.load(ref);</code></pre>
   endpoint=&quot;/adp-sdk&quot; transport=&quot;sdk&quot; pdf-base=&quot;/assets/pdf/&quot;&gt;
 &lt;/adp-collaboration-review&gt;
 &lt;script type=&quot;module&quot; src=&quot;/src/review.js&quot;&gt;&lt;/script&gt;</code></pre><pre class="code-block"><code>// src/review.js（由前端构建工具处理 npm 依赖）
-import &#x27;adp-viewer-js/collaboration-review&#x27;;
+import &#x27;@laiye-adp/web-components/collaboration-review&#x27;;
 
 await customElements.whenDefined(&#x27;adp-collaboration-review&#x27;);
 const review = document.querySelector(&#x27;#review&#x27;);
@@ -55,8 +55,8 @@ await review.load(&#x27;YOUR_COLLABORATION_TASK_ID&#x27;);</code></pre>
 node -e &quot;const fs = require(&#x27;node:fs&#x27;); fs.mkdirSync(&#x27;public/assets/pdf&#x27;, { recursive: true }); for (const dir of [&#x27;build&#x27;, &#x27;cmaps&#x27;, &#x27;standard_fonts&#x27;, &#x27;wasm&#x27;]) fs.cpSync(&#x27;node_modules/pdfjs-dist/&#x27; + dir, &#x27;public/assets/pdf/&#x27; + dir, { recursive: true });&quot;</code></pre>
       </section>
       <section class="doc-section" id="react-example"><div class="section-kicker">REACT <span>EXAMPLE</span></div><h2>React 接入</h2><p class="section-lead">示例按 React 18 和 React 19 编写，已使用 React 18 联测；先安装组件库、准备 PDF 资源并接通同源后端。</p><p class="body-copy">以 JavaScript 示例通过 ref 调用组件方法；自定义事件使用 addEventListener 并在卸载时清理。点击后才加载，避免 React Strict Mode 重复执行 effect 时自动重复请求。查看引用与审核任务 ID 由业务服务提供。</p><pre class="code-block"><code>import React, { createElement, useEffect, useRef } from &#x27;react&#x27;;
-import &#x27;adp-viewer-js&#x27;;
-import &#x27;adp-viewer-js/collaboration-review&#x27;;
+import &#x27;@laiye-adp/web-components/document-viewer&#x27;;
+import &#x27;@laiye-adp/web-components/collaboration-review&#x27;;
 
 // resultRef: 业务接口返回的 { kind: &#x27;parse&#x27; | &#x27;extract&#x27;, id: &#x27;...&#x27; }
 // taskId: 当前用户有权审核的协同任务 ID
@@ -144,8 +144,8 @@ export default defineConfig({
 <p class="body-copy">将以下内容保存为 <code>src/App.vue</code>。先输入业务服务返回的查看引用 ID 或协同任务 ID，再分别点击加载按钮。解析结果使用 <code>parse</code>，抽取结果使用 <code>extract</code>；<code>pdf-base</code> 对应前面部署的同源 PDF 资源目录。</p>
 <pre class="code-block"><code class="language-vue">&lt;script setup&gt;
 import { onBeforeUnmount, onMounted, ref } from &#39;vue&#39;;
-import &#39;adp-viewer-js&#39;;
-import &#39;adp-viewer-js/collaboration-review&#39;;
+import &#39;@laiye-adp/web-components/document-viewer&#39;;
+import &#39;@laiye-adp/web-components/collaboration-review&#39;;
 
 const viewer = ref(null);
 const review = ref(null);

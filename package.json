@@ -1,10 +1,11 @@
 {
-  "name": "adp-viewer-js",
-  "version": "0.1.0",
+  "name": "@laiye-adp/web-components",
+  "version": "2.0.0",
   "description": "Web components for viewing Laiye ADP document results and reviewing extracted fields",
   "type": "module",
   "exports": {
     ".": "./document-viewer.js",
+    "./document-viewer": "./document-viewer.js",
     "./collaboration-review": "./collaboration-review.js"
   },
   "files": [
@@ -45,5 +46,13 @@
   "devDependencies": {
     "dompurify": "3.5.0",
     "marked": "18.4.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/laiye-ai/adp-web-components.git"
+  },
+  "license": "SEE LICENSE IN LICENSE",
+  "publishConfig": {
+    "access": "public"
   }
 }

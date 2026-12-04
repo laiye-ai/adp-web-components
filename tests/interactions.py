@@ -37,8 +37,8 @@ class QuietFiles(SimpleHTTPRequestHandler):
 
 
 @contextmanager
-def local_server():
-    server = ThreadingHTTPServer(("127.0.0.1", 0), partial(QuietFiles, directory=str(FRONTEND)))
+def local_server(directory=FRONTEND):
+    server = ThreadingHTTPServer(("127.0.0.1", 0), partial(QuietFiles, directory=str(directory)))
     worker = threading.Thread(target=server.serve_forever, daemon=True)
     worker.start()
     try:
