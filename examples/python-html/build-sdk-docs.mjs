@@ -41,7 +41,7 @@ const html = `<!doctype html>
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>ADP 后端 SDK 文档</title>
     <link rel="stylesheet" href="/demo.css">
-    <script type="module" src="/adp-viewer-js/examples/python-html/navigation.js"></script>
+    <script type="module" src="/adp-web-components/examples/python-html/navigation.js"></script>
   </head>
   <body>
     <header class="topbar">

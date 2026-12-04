@@ -24,14 +24,14 @@ import "@laiye-adp/web-components/document-viewer";
 import "@laiye-adp/web-components/collaboration-review";
 ```
 
-For plain HTML, serve the top-level JavaScript and CSS files alongside the `assets/` and `vendor/` directories, preserving their relative paths. The examples below use `/adp-viewer-js/` as the static directory.
+For plain HTML, serve the top-level JavaScript and CSS files alongside the `assets/` and `vendor/` directories, preserving their relative paths. The examples below use `/adp-web-components/` as the static directory.
 
 ## View a document
 
 Mount a viewer handler at `/adp-sdk` on your application server. Use the result reference supplied by that server after parsing or extraction completes. Keep the ADP API key on the server.
 
 ```html
-<script type="module" src="/adp-viewer-js/document-viewer.js"></script>
+<script type="module" src="/adp-web-components/document-viewer.js"></script>
 <adp-document-viewer id="viewer" endpoint="/adp-sdk"></adp-document-viewer>
 
 <script type="module">
@@ -50,7 +50,7 @@ Use `goToPage(page)`, `focusSource(sourceId)`, `setZoom(zoom)`, or `fitWidth()` 
 Use the collaboration task ID from your application. With `transport="sdk"`, the component uses the same handler to retrieve the task, submit edits, and check the saved result.
 
 ```html
-<script type="module" src="/adp-viewer-js/collaboration-review.js"></script>
+<script type="module" src="/adp-web-components/collaboration-review.js"></script>
 <adp-collaboration-review id="review" endpoint="/adp-sdk" transport="sdk"></adp-collaboration-review>
 
 <script type="module">
@@ -75,10 +75,10 @@ From the repository root, with Node.js 22+ and Python 3.10+ installed, run the f
 ```sh
 npm ci
 python -m pip install laiye-adp-sdk==2.0.0
-python examples/python-html/server.py --region cn --port 8765
+python examples/python-html/server.py --region cn --port 18767
 ```
 
-Open the [local example](http://127.0.0.1:8765/) to try both components. Use `--region global` for a Global account. The example calls ADP when you run document processing or submit a review.
+Open the [local example](http://127.0.0.1:18767/) to try both components. Use `--region global` for a Global account. The example calls ADP when you run document processing or submit a review.
 
 ## License
 

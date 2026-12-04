@@ -1,5 +1,5 @@
-import "/adp-viewer-js/document-viewer.js";
-import "/adp-viewer-js/collaboration-review.js";
+import "/adp-web-components/document-viewer.js";
+import "/adp-web-components/collaboration-review.js";
 
 const get = (id) => document.getElementById(id);
 const ui = Object.fromEntries([

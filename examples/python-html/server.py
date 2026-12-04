@@ -26,7 +26,7 @@ from urllib.request import Request
 
 ROOT = Path(__file__).resolve().parents[2]
 EXAMPLE = Path(__file__).resolve().parent
-sys.path.insert(0, str(ROOT.parent / "python" / "src"))
+sys.path.insert(0, str(ROOT.parent / "adp-sdk-python" / "src"))
 
 from adp_sdk import ADPClient, ADPError, Preview, RECOGNIZE_APP, ViewerHandler, ViewerPending, ViewerStore, register_collaboration_view
 
@@ -174,8 +174,8 @@ class DemoRequest(BaseHTTPRequestHandler):
                 self._preview(self.context.viewer.asset(query["asset"][0], owner=OWNER, page=page, block=block), head=head)
             elif method == "GET" and path in ("/", "/index.html", "/demo.js", "/demo.css", "/components.md", "/backend.html", "/backend.md", "/llms.txt"):
                 self._static(EXAMPLE / ("index.html" if path in ("/", "/index.html") else path[1:]), head=head)
-            elif method == "GET" and path.startswith("/adp-viewer-js/"):
-                if "\\" in (name := unquote(path.removeprefix("/adp-viewer-js/"))):
+            elif method == "GET" and path.startswith(("/adp-web-components/", "/adp-viewer-js/")):
+                if "\\" in (name := unquote(path.split("/", 2)[2])):
                     raise LookupError("Static file not found.")
                 directory = ROOT.resolve()
                 file = (directory / name).resolve()

@@ -25,7 +25,7 @@ def main():
                 path=str(FRONTEND / "examples/python-html/demo.css"), content_type="text/css"))
 
             def component_file(route):
-                name = urlsplit(route.request.url).path.removeprefix("/adp-viewer-js/")
+                name = urlsplit(route.request.url).path.removeprefix("/adp-web-components/")
                 target = (FRONTEND / name).resolve()
                 if not target.is_relative_to(FRONTEND.resolve()) or not target.is_file():
                     route.abort()
@@ -34,7 +34,7 @@ def main():
                         ".png": "image/png"}.get(target.suffix, "application/octet-stream")
                 route.fulfill(path=str(target), content_type=mime)
 
-            page.route("**/adp-viewer-js/**", component_file)
+            page.route("**/adp-web-components/**", component_file)
             page.route("**/fixture.png", lambda route: route.fulfill(body=page_image(), content_type="image/png"))
             page.add_init_script("""(() => {
               const RealReader = window.FileReader;

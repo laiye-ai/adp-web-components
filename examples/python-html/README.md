@@ -9,12 +9,12 @@
 ```powershell
 npm ci
 python -m pip install laiye-adp-sdk==2.0.0
-python examples/python-html/server.py --region cn --port 8765
+python examples/python-html/server.py --region cn --port 18767
 ```
 
 API Key 可在[中国区](https://adp.laiye.com?from=getkey)或[全球区](https://adp-global.laiye.com?from=getkey)获取。全球区使用对应 Key，并把启动参数改为 `--region global`。`--tenant` 默认 `laiye`，连接其他部署可设置 `--base-url`。
 
-打开 [http://127.0.0.1:8765/](http://127.0.0.1:8765/)，在页面的在线体验区填写自己的 API Key。终端按 `Ctrl+C` 停止。
+打开 [http://127.0.0.1:18767/](http://127.0.0.1:18767/)，在页面的在线体验区填写自己的 API Key。终端按 `Ctrl+C` 停止。
 
 前端组件文档位于 `/`，后端 SDK 文档位于 `/backend.html`。供开发者和 AI 工具读取的纯文本接入指南分别位于 `/components.md` 和 `/backend.md`，导航入口为 `/llms.txt`；这些地址无需配置 API Key。后端 SDK 的 Markdown 源文件分别为 `sdk-python.md`、`sdk-java.md` 和 `sdk-nodejs.md`。修改后在仓库根目录运行 `node examples/python-html/build-sdk-docs.mjs`，同步生成后端网页与 AI 文档。
 
@@ -52,7 +52,7 @@ API Key 可在[中国区](https://adp.laiye.com?from=getkey)或[全球区](https
 | `GET /adp-sdk?asset=...&block=...` | 查看引用中受权的解析图片 |
 | `GET /adp-sdk?review=...&source=document` | 审核任务的 Markdown 原文或表格预览清单 |
 | `GET /adp-sdk?review=...&source=image&image=...` | 审核任务的表格内嵌图片 |
-| `/adp-viewer-js/` | 组件模块、样式和可选渲染资源 |
+| `/adp-web-components/` | 组件模块、样式和可选渲染资源 |
 
 `demo.js` 的业务自定义工具栏只调用组件公开方法，并监听 `viewchange` 同步页码、缩放比例和禁用状态。组件接口、CSS 变量及插槽清单见[组件文档](../../README_CN.md)。
 

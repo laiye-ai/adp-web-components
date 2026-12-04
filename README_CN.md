@@ -24,7 +24,7 @@ import "@laiye-adp/web-components/document-viewer";
 import "@laiye-adp/web-components/collaboration-review";
 ```
 
-普通 HTML 页面也可以直接加载 ES 模块。将本仓库根目录的 JS、CSS 文件及 `assets/`、`vendor/` 目录按原结构部署到同源静态目录，如 `/adp-viewer-js/`。直接预览 PDF 的配置见下文。
+普通 HTML 页面也可以直接加载 ES 模块。将本仓库根目录的 JS、CSS 文件及 `assets/`、`vendor/` 目录按原结构部署到同源静态目录，如 `/adp-web-components/`。直接预览 PDF 的配置见下文。
 
 ## 运行示例
 
@@ -33,10 +33,10 @@ import "@laiye-adp/web-components/collaboration-review";
 ```sh
 npm ci
 python -m pip install laiye-adp-sdk==2.0.0
-python examples/python-html/server.py --region cn --port 8765
+python examples/python-html/server.py --region cn --port 18767
 ```
 
-打开 [本地示例](http://127.0.0.1:8765/) 体验文档查看和人机协同审核。使用全球区账号时，将 `--region cn` 改为 `--region global`。[示例说明](examples/python-html/README.md)
+打开 [本地示例](http://127.0.0.1:18767/) 体验文档查看和人机协同审核。使用全球区账号时，将 `--region cn` 改为 `--region global`。[示例说明](examples/python-html/README.md)
 
 ## 最小接入
 
@@ -47,7 +47,7 @@ PDF 结果若提供同一次处理的分页预览，组件优先使用 `pages[].
 画布上的普通鼠标滚轮连续滚动页面，按住 `Ctrl`（macOS 使用 `⌘`）并滚动时，以指针位置为中心缩放，范围为 25%～400%。按住鼠标左键可以拖动平移，工具栏提供适应宽度。画布获得焦点后，`+`、`-` 调整缩放，`0` 适应宽度。右侧结果面板独立滚动。组件遵循系统减少动态效果设置。
 
 ```html
-<script type="module" src="/adp-viewer-js/document-viewer.js"></script>
+<script type="module" src="/adp-web-components/document-viewer.js"></script>
 <adp-document-viewer id="viewer" endpoint="/adp-sdk"></adp-document-viewer>
 <script type="module">
   await customElements.whenDefined("adp-document-viewer");
@@ -160,7 +160,7 @@ adp-document-viewer {
 下面是可直接使用的原生 HTML 工具栏。业务按钮调用公开方法，并监听 `viewchange` 更新页码、缩放和禁用状态；普通滚动、组件内按钮、快捷键引发的变化也会同步。
 
 ```html
-<script type="module" src="/adp-viewer-js/document-viewer.js"></script>
+<script type="module" src="/adp-web-components/document-viewer.js"></script>
 <style>
   .document-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; width: 100%; }
   .document-toolbar strong { margin-right: auto; }
@@ -235,7 +235,7 @@ adp-document-viewer {
 导入 `collaboration-review.js` 后，可使用 `<adp-collaboration-review>` 加载一个指定的协同任务。组件展示原文件和审核字段，支持编辑、确认、还原、表格行操作、定位和结果导出。完成审核时提交修改并回查保存结果。
 
 ```html
-<script type="module" src="/adp-viewer-js/collaboration-review.js"></script>
+<script type="module" src="/adp-web-components/collaboration-review.js"></script>
 <adp-collaboration-review id="review" endpoint="/adp-sdk" transport="sdk"></adp-collaboration-review>
 <script type="module">
   await customElements.whenDefined('adp-collaboration-review');
