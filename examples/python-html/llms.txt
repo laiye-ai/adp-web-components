@@ -1,0 +1,9 @@
+# ADP 开发者文档
+
+> 前端组件与 Python、Java、Node.js 后端 SDK 的安装、API 和接入示例。
+
+- [组件完整 Markdown 文档](/components.md): 原生 HTML、React 18/19 和 Vue 3 的文档画布及人机协同示例，包含代码、资源部署、后端协议和排错。
+- [后端 SDK Markdown 文档](/backend.md): Python、Java 和 Node.js SDK 完整接入指南。
+- [Python SDK](/backend.md#python-sdk): PyPI 安装、Python 接入、接口和人机协同。
+- [Java SDK](/backend.md#java-sdk): JAR 下载与 Maven 依赖、Java 接入、接口和人机协同。
+- [Node.js SDK](/backend.md#nodejs-sdk): npm 安装、Node.js 接入、接口和人机协同。

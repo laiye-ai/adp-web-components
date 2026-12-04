@@ -1,0 +1,49 @@
+{
+  "name": "adp-viewer-js",
+  "version": "0.1.0",
+  "description": "Web components for viewing Laiye ADP document results and reviewing extracted fields",
+  "type": "module",
+  "exports": {
+    ".": "./document-viewer.js",
+    "./collaboration-review": "./collaboration-review.js"
+  },
+  "files": [
+    "document-viewer.js",
+    "viewer.css",
+    "markdown.js",
+    "assets/review-empty.png",
+    "assets/canvas-grid.png",
+    "vendor/",
+    "collaboration-review.js",
+    "collaboration-review.css",
+    "review-document-preview.js",
+    "export-review-xlsx.js",
+    "README.md",
+    "README_CN.md",
+    "contracts/",
+    "examples/python-html/server.py",
+    "examples/python-html/index.html",
+    "examples/python-html/demo.js",
+    "examples/python-html/navigation.js",
+    "examples/python-html/demo.css",
+    "examples/python-html/components.md",
+    "examples/python-html/backend.html",
+    "examples/python-html/backend.md",
+    "examples/python-html/llms.txt",
+    "examples/python-html/sdk-python.md",
+    "examples/python-html/sdk-java.md",
+    "examples/python-html/sdk-nodejs.md",
+    "examples/python-html/build-sdk-docs.mjs",
+    "examples/python-html/README.md"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "optionalDependencies": {
+    "pdfjs-dist": "6.5.438"
+  },
+  "devDependencies": {
+    "dompurify": "3.5.0",
+    "marked": "18.4.0"
+  }
+}

@@ -1,0 +1,469 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>ADP 前端组件文档</title>
+    <link rel="stylesheet" href="/demo.css">
+    <script type="module" src="/demo.js"></script>
+    <script type="module" src="/adp-viewer-js/examples/python-html/navigation.js"></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-inner"><a class="brand" href="#top">ADP-SDK 开放文档中心</a><nav class="topnav" aria-label="页面导航"><a href="/backend.html#python-sdk"><span class="nav-emoji" aria-hidden="true">🐍</span>Python SDK</a><a href="/backend.html#java-sdk"><span class="nav-emoji" aria-hidden="true">☕</span>Java SDK</a><a href="/backend.html#nodejs-sdk"><span class="nav-emoji" aria-hidden="true">🟢</span>Node.js SDK</a><a href="#overview"><span class="nav-emoji" aria-hidden="true">🧩</span>前端组件</a><a href="/components.md"><span class="nav-emoji" aria-hidden="true">🤖</span>AI 文档</a></nav><a class="topbar-cta" href="#playground">开始体验 <span aria-hidden="true">↗</span></a></div>
+    </header>
+    <main>
+<div id="top" class="doc-hero">
+        <div class="eyebrow"><span class="eyebrow-dot"></span> FRONTEND COMPONENTS</div>
+        <h1>文档处理，<br><span>从接入到交互。</span></h1>
+        <p>一组框架无关的 Web Components，将文档预览、结果定位与人机审核集成到你的应用中。</p>
+        <div class="hero-actions" style="flex-wrap:wrap"><a class="hero-primary" href="#quick-start">开始接入 <span aria-hidden="true">→</span></a><a class="hero-secondary" href="#playground">在线体验 <span aria-hidden="true">↗</span></a><a class="hero-secondary" href="/components.md">AI / Markdown 文档 <span aria-hidden="true">↗</span></a></div>
+        <div class="hero-foot"><span>原生 Web Components</span><span>同源服务接入</span><span>无需 UI 框架</span></div>
+      </div>
+      <div class="doc-shell"><aside class="docs-nav" aria-label="文档目录"><div class="nav-label">指南</div><a href="#overview">组件概览</a><a href="#quick-start">安装与接入</a><a href="#react-example">React 示例</a><a href="#vue-example">Vue 示例</a><a href="#components">组件 API</a><a href="#protocol">后端协议</a><div class="nav-separator"></div><div class="nav-label">体验区</div><a href="#playground">在线体验</a><a href="#document-demo">文档处理</a><a href="#review-demo">人机协同</a><a href="/components.md">AI / Markdown 文档 ↗</a></aside>
+      <div class="doc-content">
+      <section class="doc-section" id="overview"><div class="section-kicker">OVERVIEW <span>01</span></div><h2>为文档工作流而设计</h2><p class="section-lead">从读取结果到人工确认，让用户在同一界面中查看原文、理解结果并完成审核。</p>
+        <div class="feature-grid"><article class="feature-card component-card"><div class="feature-icon" aria-hidden="true">📄</div><h3>文档画布联动</h3><p>展示原文、Markdown 与抽取结果，点击字段或区域即可双向定位。</p><div class="feature-card-footer"><code>&lt;adp-document-viewer&gt;</code><a href="#document-demo">体验文档处理 <span aria-hidden="true">→</span></a></div></article><article class="feature-card component-card"><div class="feature-icon" aria-hidden="true">✅</div><h3>人机协同审核</h3><p>加载指定审核任务，在原文旁修改字段、核对表格并提交审核。</p><div class="feature-card-footer"><code>&lt;adp-collaboration-review&gt;</code><a href="#review-demo">体验人机协同 <span aria-hidden="true">→</span></a></div></article></div>
+      </section>
+      <section class="doc-section" id="quick-start"><div class="section-kicker">GET STARTED <span>02</span></div><h2>安装与接入</h2><p class="section-lead">以下以 Vite 等支持 npm 导入的前端构建项目为例，通过业务服务的同源接口读取数据。两个接入示例展示各自独立的入口文件。</p>
+        <div class="step-title"><span>01</span><div><h3>安装组件</h3><p>安装组件库后，按需导入文档查看或人机协同组件。</p></div></div><pre class="code-block"><code>npm install git+https://github.com/laiye-ai/adp-web-components.git</code></pre>
+        <div class="step-title"><span>02</span><div><h3>展示文档结果</h3><p>导入后注册自定义元素，使用后端提供的结果引用加载。<code>kind</code> 为 <code>parse</code> 或 <code>extract</code>。</p></div></div><pre class="code-block"><code>&lt;!-- index.html --&gt;
+&lt;adp-document-viewer id=&quot;viewer&quot; endpoint=&quot;/adp-sdk&quot; pdf-base=&quot;/assets/pdf/&quot;&gt;&lt;/adp-document-viewer&gt;
+&lt;script type=&quot;module&quot; src=&quot;/src/main.js&quot;&gt;&lt;/script&gt;</code></pre><pre class="code-block"><code>// src/main.js（由前端构建工具处理 npm 依赖）
+import &#x27;adp-viewer-js&#x27;;
+
+await customElements.whenDefined(&#x27;adp-document-viewer&#x27;);
+const viewer = document.querySelector(&#x27;#viewer&#x27;);
+// 由业务后端取得查看引用，任务完成后加载。
+const ref = { kind: &#x27;extract&#x27;, id: &#x27;YOUR_RESULT_ID&#x27; };
+await viewer.load(ref);</code></pre>
+        <div class="step-title"><span>03</span><div><h3>加载审核任务</h3><p>设置 <code>transport="sdk"</code> 后，审核组件和画布共享同一个后端入口。</p></div></div><pre class="code-block"><code>&lt;!-- index.html --&gt;
+&lt;adp-collaboration-review id=&quot;review&quot;
+  endpoint=&quot;/adp-sdk&quot; transport=&quot;sdk&quot; pdf-base=&quot;/assets/pdf/&quot;&gt;
+&lt;/adp-collaboration-review&gt;
+&lt;script type=&quot;module&quot; src=&quot;/src/review.js&quot;&gt;&lt;/script&gt;</code></pre><pre class="code-block"><code>// src/review.js（由前端构建工具处理 npm 依赖）
+import &#x27;adp-viewer-js/collaboration-review&#x27;;
+
+await customElements.whenDefined(&#x27;adp-collaboration-review&#x27;);
+const review = document.querySelector(&#x27;#review&#x27;);
+review.addEventListener(&#x27;reviewcomplete&#x27;, event =&gt; {
+  console.log(&#x27;审核完成&#x27;, event.detail.taskId);
+});
+// 使用业务后端返回、当前用户可访问的协同任务 ID。
+await review.load(&#x27;YOUR_COLLABORATION_TASK_ID&#x27;);</code></pre>
+        <div class="notice"><strong>静态资源与 PDF</strong><span>代码中的查看引用和任务 ID 由业务服务提供；接口及预览资源需同源。构建部署时保留组件随包的样式与静态资源。直接预览 PDF 时，将 PDF 渲染资源的 build、cmaps、standard_fonts、wasm 目录部署到同源路径，并为文档画布或审核组件设置 <code>pdf-base="/assets/pdf/"</code>；若业务服务提供分页图，也可使用分页图预览。</span></div><p class="body-copy pdf-instructions">以 Vite 项目为例，在项目根目录执行以下命令，将 PDF 资源复制至 <code>public/assets/pdf/</code>。Vite 会在开发及构建时将其提供为同源的 <code>/assets/pdf/</code>。其他构建工具请将同样的目录发布至该地址。已提供完整分页图的场景可以省略。</p><pre class="code-block"><code>npm install pdfjs-dist@6.5.438
+node -e &quot;const fs = require(&#x27;node:fs&#x27;); fs.mkdirSync(&#x27;public/assets/pdf&#x27;, { recursive: true }); for (const dir of [&#x27;build&#x27;, &#x27;cmaps&#x27;, &#x27;standard_fonts&#x27;, &#x27;wasm&#x27;]) fs.cpSync(&#x27;node_modules/pdfjs-dist/&#x27; + dir, &#x27;public/assets/pdf/&#x27; + dir, { recursive: true });&quot;</code></pre>
+      </section>
+      <section class="doc-section" id="react-example"><div class="section-kicker">REACT <span>EXAMPLE</span></div><h2>React 接入</h2><p class="section-lead">示例按 React 18 和 React 19 编写，已使用 React 18 联测；先安装组件库、准备 PDF 资源并接通同源后端。</p><p class="body-copy">以 JavaScript 示例通过 ref 调用组件方法；自定义事件使用 addEventListener 并在卸载时清理。点击后才加载，避免 React Strict Mode 重复执行 effect 时自动重复请求。查看引用与审核任务 ID 由业务服务提供。</p><pre class="code-block"><code>import React, { createElement, useEffect, useRef } from &#x27;react&#x27;;
+import &#x27;adp-viewer-js&#x27;;
+import &#x27;adp-viewer-js/collaboration-review&#x27;;
+
+// resultRef: 业务接口返回的 { kind: &#x27;parse&#x27; | &#x27;extract&#x27;, id: &#x27;...&#x27; }
+// taskId: 当前用户有权审核的协同任务 ID
+export default function AdpPanel({ resultRef, taskId }) {
+  const viewerRef = useRef(null);
+  const reviewRef = useRef(null);
+  const mounted = useRef(false);
+  const pending = useRef(new Set());
+
+  useEffect(() =&gt; {
+    mounted.current = true;
+    const viewer = viewerRef.current;
+    const review = reviewRef.current;
+    const onSelection = event =&gt; console.log(&#x27;原文定位&#x27;, event.detail);
+    const onComplete = event =&gt; console.log(&#x27;审核完成&#x27;, event.detail.taskId);
+    const onError = event =&gt; console.error(&#x27;审核异常&#x27;, event.detail);
+    viewer.addEventListener(&#x27;selectionchange&#x27;, onSelection);
+    review.addEventListener(&#x27;reviewcomplete&#x27;, onComplete);
+    review.addEventListener(&#x27;reviewerror&#x27;, onError);
+    return () =&gt; {
+      mounted.current = false;
+      viewer.removeEventListener(&#x27;selectionchange&#x27;, onSelection);
+      review.removeEventListener(&#x27;reviewcomplete&#x27;, onComplete);
+      review.removeEventListener(&#x27;reviewerror&#x27;, onError);
+    };
+  }, []);
+
+  async function loadOnce(name, elementRef, value) {
+    if (!value || pending.current.has(name)) return;
+    pending.current.add(name);
+    try {
+      await customElements.whenDefined(name);
+      const element = elementRef.current;
+      if (mounted.current &amp;&amp; element) await element.load(value);
+    } catch (error) {
+      if (mounted.current) console.error(&#x27;加载失败&#x27;, error);
+    } finally {
+      pending.current.delete(name);
+    }
+  }
+
+  return (
+    &lt;main&gt;
+      &lt;h2&gt;文档处理&lt;/h2&gt;
+      &lt;button type=&quot;button&quot; disabled={!resultRef?.id}
+        onClick={() =&gt; loadOnce(&#x27;adp-document-viewer&#x27;, viewerRef, resultRef)}&gt;
+        加载文档结果
+      &lt;/button&gt;
+      {createElement(&#x27;adp-document-viewer&#x27;, {
+        ref: viewerRef, endpoint: &#x27;/adp-sdk&#x27;, &#x27;pdf-base&#x27;: &#x27;/assets/pdf/&#x27;,
+      })}
+
+      &lt;h2&gt;人机协同&lt;/h2&gt;
+      &lt;button type=&quot;button&quot; disabled={!taskId}
+        onClick={() =&gt; loadOnce(&#x27;adp-collaboration-review&#x27;, reviewRef, taskId)}&gt;
+        加载审核任务
+      &lt;/button&gt;
+      {createElement(&#x27;adp-collaboration-review&#x27;, {
+        ref: reviewRef, endpoint: &#x27;/adp-sdk&#x27;, transport: &#x27;sdk&#x27;, &#x27;pdf-base&#x27;: &#x27;/assets/pdf/&#x27;,
+      })}
+    &lt;/main&gt;
+  );
+}</code></pre><p class="body-copy">业务页使用 <code>&lt;AdpPanel resultRef={resultRef} taskId={taskId} /&gt;</code> 传入后端返回的引用与任务 ID。示例通过 createElement 创建自定义标签；TypeScript 如直接使用 JSX 标签，需为所用 React 版本补充相应类型声明。</p></section>
+      <section class="doc-section" id="vue-example">
+<div class="section-kicker">FRAMEWORK <span>VUE 3</span></div><h2>Vue 3 接入示例</h2>
+<p class="body-copy">以下示例面向 <strong>Vue 3 + Vite + JavaScript</strong> 项目，同时接入文档画布和人机协同。可使用标准 Vite Vue 项目模板，先按“安装与资源准备”安装组件库并部署 PDF 资源；Vite 开发环境还需要将 <code>/adp-sdk</code> 及预览资源请求代理到业务后端，生产环境由同源业务服务处理这些请求。文档引用和协同任务 ID 由业务接口提供，不能互换；浏览器代码不需要 API Key。对于服务端渲染项目，应仅在浏览器端加载和渲染这两个组件模块。</p>
+<p class="body-copy">在 <code>vite.config.js</code> 中将两个标签声明为浏览器原生自定义元素，避免 Vue 将它们当作 Vue 组件解析：</p>
+<pre class="code-block"><code class="language-js">import { defineConfig } from &#39;vite&#39;;
+import vue from &#39;@vitejs/plugin-vue&#39;;
+
+export default defineConfig({
+  plugins: [vue({
+    template: {
+      compilerOptions: {
+        isCustomElement: tag =&gt; [
+          &#39;adp-document-viewer&#39;,
+          &#39;adp-collaboration-review&#39;,
+        ].includes(tag),
+      },
+    },
+  })],
+  // 开发时根据业务服务地址自行配置 server.proxy；正式环境使用同源服务。
+});
+</code></pre>
+<p class="body-copy">将以下内容保存为 <code>src/App.vue</code>。先输入业务服务返回的查看引用 ID 或协同任务 ID，再分别点击加载按钮。解析结果使用 <code>parse</code>，抽取结果使用 <code>extract</code>；<code>pdf-base</code> 对应前面部署的同源 PDF 资源目录。</p>
+<pre class="code-block"><code class="language-vue">&lt;script setup&gt;
+import { onBeforeUnmount, onMounted, ref } from &#39;vue&#39;;
+import &#39;adp-viewer-js&#39;;
+import &#39;adp-viewer-js/collaboration-review&#39;;
+
+const viewer = ref(null);
+const review = ref(null);
+const resultKind = ref(&#39;extract&#39;);
+const resultId = ref(&#39;&#39;);
+const reviewTaskId = ref(&#39;&#39;);
+const message = ref(&#39;&#39;);
+let mounted = false;
+let viewerElement;
+let reviewElement;
+
+function onSelection(event) {
+  const { resultId, sourceId, page } = event.detail;
+  console.log(&#39;选中原文&#39;, resultId, sourceId, page);
+}
+
+function onReviewComplete(event) {
+  console.log(&#39;审核结果已提交并核对&#39;, event.detail.taskId);
+}
+
+function onReviewError(event) {
+  if (mounted) message.value = event.detail.message;
+}
+
+onMounted(() =&gt; {
+  mounted = true;
+  viewerElement = viewer.value;
+  reviewElement = review.value;
+  viewerElement.addEventListener(&#39;selectionchange&#39;, onSelection);
+  reviewElement.addEventListener(&#39;reviewcomplete&#39;, onReviewComplete);
+  reviewElement.addEventListener(&#39;reviewerror&#39;, onReviewError);
+});
+
+onBeforeUnmount(() =&gt; {
+  mounted = false;
+  viewerElement?.removeEventListener(&#39;selectionchange&#39;, onSelection);
+  reviewElement?.removeEventListener(&#39;reviewcomplete&#39;, onReviewComplete);
+  reviewElement?.removeEventListener(&#39;reviewerror&#39;, onReviewError);
+});
+
+async function loadViewer() {
+  const id = resultId.value.trim();
+  if (!id || !viewer.value) return;
+  message.value = &#39;&#39;;
+  try {
+    await viewer.value.load({ kind: resultKind.value, id });
+  } catch (error) {
+    if (mounted) message.value = error.message || &#39;加载文档失败&#39;;
+  }
+}
+
+async function loadReview() {
+  const taskId = reviewTaskId.value.trim();
+  if (!taskId || !review.value) return;
+  message.value = &#39;&#39;;
+  try {
+    await review.value.load(taskId);
+  } catch (error) {
+    if (mounted) message.value = error.message || &#39;加载审核任务失败&#39;;
+  }
+}
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;main&gt;
+    &lt;label&gt;结果类型
+      &lt;select v-model=&quot;resultKind&quot;&gt;
+        &lt;option value=&quot;parse&quot;&gt;解析&lt;/option&gt;
+        &lt;option value=&quot;extract&quot;&gt;抽取&lt;/option&gt;
+      &lt;/select&gt;
+    &lt;/label&gt;
+    &lt;label&gt;查看引用 ID &lt;input v-model=&quot;resultId&quot;&gt;&lt;/label&gt;
+    &lt;button type=&quot;button&quot; @click=&quot;loadViewer&quot;&gt;加载文档&lt;/button&gt;
+    &lt;adp-document-viewer ref=&quot;viewer&quot; endpoint=&quot;/adp-sdk&quot;
+      pdf-base=&quot;/assets/pdf/&quot;&gt;&lt;/adp-document-viewer&gt;
+
+    &lt;label&gt;协同任务 ID &lt;input v-model=&quot;reviewTaskId&quot;&gt;&lt;/label&gt;
+    &lt;button type=&quot;button&quot; @click=&quot;loadReview&quot;&gt;加载审核任务&lt;/button&gt;
+    &lt;adp-collaboration-review ref=&quot;review&quot; endpoint=&quot;/adp-sdk&quot;
+      transport=&quot;sdk&quot; pdf-base=&quot;/assets/pdf/&quot;&gt;&lt;/adp-collaboration-review&gt;
+    &lt;p v-if=&quot;message&quot; role=&quot;status&quot;&gt;{{ message }}&lt;/p&gt;
+  &lt;/main&gt;
+&lt;/template&gt;
+</code></pre>
+<p class="body-copy"><code>index.html</code> 中准备挂载节点和入口：</p>
+<pre class="code-block"><code class="language-html">&lt;!doctype html&gt;
+&lt;html lang=&quot;zh-CN&quot;&gt;
+&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;title&gt;ADP 文档组件&lt;/title&gt;&lt;/head&gt;
+&lt;body&gt;
+  &lt;div id=&quot;app&quot;&gt;&lt;/div&gt;
+  &lt;script type=&quot;module&quot; src=&quot;/src/main.js&quot;&gt;&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+</code></pre>
+<p class="body-copy"><code>src/main.js</code> 中使用标准 Vue 挂载方式：</p>
+<pre class="code-block"><code class="language-js">import { createApp } from &#39;vue&#39;;
+import App from &#39;./App.vue&#39;;
+
+createApp(App).mount(&#39;#app&#39;);
+</code></pre>
+<p class="body-copy">页面卸载时示例会移除监听器；组件卸载时也会清理自身的预览和未完成加载。<code>reviewcomplete</code> 在审核提交并回查核对成功后触发；提交不确定时请先回查，不要自动重复提交。</p>
+</section>
+      <section class="doc-section" id="vite-proxy"><h3>Vite 开发代理</h3><p class="body-copy">开发环境的业务服务如果运行在其他端口，可将以下内容合并到现有 <code>vite.config.js</code>，并将目标地址替换为实际地址。Vue 项目需保留上面的 <code>plugins</code> 配置；如果预览资源使用其他路径，也要代理对应路径。</p><pre class="code-block"><code>server: {
+  proxy: {
+    '/adp-sdk': { target: 'http://127.0.0.1:8000' },
+  },
+},</code></pre></section>
+      <section class="doc-section" id="ssr-note"><h3>服务端渲染项目</h3><p class="body-copy">组件模块会访问浏览器 DOM。Next.js、Nuxt 等服务端渲染项目应仅在客户端动态导入，等 <code>customElements.whenDefined(...)</code> 完成后再监听事件和调用方法；例如分别在 React 的 <code>useEffect</code> 或 Vue 的 <code>onMounted</code> 内导入。以上完整示例适用于 Vite 客户端渲染项目。</p></section>
+      <section class="doc-section" id="components"><div class="section-kicker">REFERENCE <span>03</span></div><h2>组件 API</h2><p class="section-lead">公开的方法、属性和事件可用于对接业务操作与自定义界面。</p>
+        <div class="api-heading"><div><span class="api-badge">DOCUMENT</span><h3>文档画布联动</h3></div><code>&lt;adp-document-viewer&gt;</code></div>
+        <div class="table-wrap"><table><thead><tr><th>属性 / 方法</th><th>说明</th></tr></thead><tbody><tr><td><code>endpoint</code></td><td>同源查看接口，默认 <code>/adp-sdk</code>。</td></tr><tr><td><code>pdf-base</code> / <code>upload-hint</code></td><td>指定 PDF 资源同源目录或空状态上传提示。</td></tr><tr><td><code>hide-toolbar</code> / <code>source-only</code></td><td>隐藏工具栏或仅展示原文画布；均为布尔属性。</td></tr><tr><td><code>load(ref)</code></td><td>请求并展示指定的解析或抽取结果。</td></tr><tr><td><code>show(result)</code></td><td>直接展示符合查看结果契约的数据，并非原始 OpenAPI 响应。</td></tr><tr><td><code>setProcessing(active, message?)</code></td><td>显示或关闭处理中的遮罩。</td></tr><tr><td><code>previousPage()</code> / <code>nextPage()</code> / <code>goToPage(page)</code></td><td>切换和定位文档页面。</td></tr><tr><td><code>zoomIn()</code> / <code>zoomOut()</code> / <code>fitWidth()</code></td><td>缩放文档或恢复适宽。</td></tr><tr><td><code>getState()</code> / <code>focusSource(id)</code></td><td>读取当前视图状态或定位原文。</td></tr></tbody></table></div>
+        <div class="api-heading"><div><span class="api-badge review-badge">REVIEW</span><h3>人机协同审核</h3></div><code>&lt;adp-collaboration-review&gt;</code></div>
+        <div class="table-wrap"><table><thead><tr><th>属性 / 方法</th><th>说明</th></tr></thead><tbody><tr><td><code>endpoint</code> / <code>transport="sdk"</code></td><td>设置同源接口及 SDK 协议模式。</td></tr><tr><td><code>pdf-base</code></td><td>指定同源 PDF 渲染资源目录。</td></tr><tr><td><code>load(taskId)</code></td><td>加载指定协同任务，展示原文与审核字段。</td></tr><tr><td><code>show({ task, viewer })</code></td><td>展示宿主准备的任务与标准化画布数据。</td></tr><tr><td><code>getDraft()</code> / <code>submit()</code></td><td>获取当前审核草稿或发起提交。</td></tr><tr><td><code>exportResult(format)</code></td><td>导出 <code>xlsx</code>、<code>json</code> 或 <code>markdown</code>。</td></tr></tbody></table></div>
+        <h3 class="event-title">监听事件</h3><p class="body-copy">画布提供 <code>viewchange</code>、<code>selectionchange</code>、<code>viewererror</code>、<code>uploadrequest</code> 和 <code>filesdrop</code>；审核提供 <code>reviewload</code>、<code>reviewchange</code>、<code>reviewsubmit</code>、<code>reviewcomplete</code> 和 <code>reviewerror</code>。</p><p class="body-copy">如需自行提交审核，可监听可取消的 <code>reviewsubmit</code> 事件并调用 <code>event.preventDefault()</code>，再由宿主提交并核对结果。</p><pre class="code-block"><code>viewer.addEventListener(&#x27;selectionchange&#x27;, event =&gt; {
+  const { resultId, sourceId, page } = event.detail;
+});
+viewer.addEventListener(&#x27;viewchange&#x27;, event =&gt; {
+  const { page, pageCount, zoom } = event.detail;
+});
+review.addEventListener(&#x27;reviewerror&#x27;, event =&gt; {
+  console.error(event.detail.operation, event.detail.message);
+});</code></pre>
+      </section>
+      <section class="doc-section" id="protocol"><div class="section-kicker">BACKEND <span>04</span></div><h2>连接业务服务</h2><p class="section-lead">可选择统一入口快速接入，也可使用 SDK 方法构建自己的业务流程。</p>
+        <div class="feature-grid"><article class="feature-card recommended-card"><span class="recommend-ribbon">推荐</span><h3>🚀 简单接入：统一入口</h3><p>业务服务挂载 SDK 提供的 <code>/adp-sdk</code> 入口，前端通过 <code>viewer.load(ref)</code> 和 <code>review.load(taskId)</code> 加载；组件按统一协议读取结果与提交审核。入口路径可以配置。</p></article><article class="feature-card"><h3>🛠️ 深度定制：自行调用 SDK</h3><p>业务服务直接调用 SDK 的文档处理、任务查询和审核提交方法，自行设计业务接口、数据转换及审核流程；前端使用 <code>show(...)</code> 展示标准化数据，也可以接管审核提交。</p></article></div>
+        <h3 class="event-title">自行定制时如何接入</h3><p class="body-copy">业务后端完成 SDK 调用、权限校验和同源资源映射后，向前端提供符合查看结果契约的数据。以下 <code>viewerResult</code>、<code>task</code> 和 <code>reviewViewer</code> 均由业务接口提供；不能把原始 OpenAPI 响应直接传给 <code>show</code>。</p><pre class="code-block"><code>// 同步拦截审核提交；draft 交由自己的业务接口处理。
+review.addEventListener('reviewsubmit', event =&gt; {
+  event.preventDefault();
+  const draft = event.detail;
+  // 在此调用业务后端；由后端使用 SDK 提交并回查审核结果。
+});
+
+await viewer.show(viewerResult);
+await review.show({ task, viewer: reviewViewer });</code></pre>
+        <p class="body-copy">例如，Python 可调用 <code>adp.documents.extract(...)</code>、<code>adp.collaboration.get_task(...)</code> / <code>submit_result(...)</code>；Node.js 和 Java 提供对应的文档与审核方法，详见<a href="/backend.html">后端 SDK 文档</a>。<code>preventDefault()</code> 须在任何 <code>await</code> 前同步调用；接管后组件不会替业务方提交或触发内置的 <code>reviewcomplete</code>。</p><p class="body-copy">自行接管时，业务方还需负责审核状态和字段校验、避免重复提交、回查结果并更新组件；结果不确定时先回查。文件和分页图必须由业务服务提供受权限控制的同源地址。Node.js 和 Java 的原文与分页图需由宿主提供。两种接法都由服务端保管 API Key、校验读取和提交权限。</p>
+        <h3 class="event-title">统一入口协议</h3>
+        <div class="flow"><span>浏览器组件</span><b>→</b><span>业务服务 /adp-sdk</span><b>→</b><span>ADP 服务</span></div><pre class="code-block"><code>// 文档处理：读取标准化结果
+POST /adp-sdk
+{ &quot;version&quot;: 1, &quot;action&quot;: &quot;viewer.result&quot;,
+  &quot;ref&quot;: { &quot;kind&quot;: &quot;extract&quot;, &quot;id&quot;: &quot;YOUR_RESULT_ID&quot; } }
+
+// 人机协同：读取任务与画布
+POST /adp-sdk
+{ &quot;version&quot;: 1, &quot;action&quot;: &quot;review.get&quot;,
+  &quot;ref&quot;: { &quot;kind&quot;: &quot;collaboration&quot;, &quot;id&quot;: &quot;YOUR_TASK_ID&quot; } }
+
+// 人机协同：提交审核结果
+POST /adp-sdk
+{ &quot;version&quot;: 1, &quot;action&quot;: &quot;review.submit&quot;,
+  &quot;ref&quot;: { &quot;kind&quot;: &quot;collaboration&quot;, &quot;id&quot;: &quot;YOUR_TASK_ID&quot; },
+  &quot;result&quot;: { &quot;file_task_id&quot;: &quot;YOUR_TASK_ID&quot;,
+    &quot;collaboration_result&quot;: [{ &quot;field_name&quot;: &quot;invoice_number&quot;,
+      &quot;field_type&quot;: &quot;string&quot;, &quot;field_values&quot;: [&quot;INV-002&quot;] }] } }</code></pre>
+        <h3 class="event-title">Python 服务端挂载示例</h3><p class="body-copy">以下使用 FastAPI 展示路由接法；<code>my_app.auth</code>、用户身份和审核权限需要接入你的业务系统。<code>ViewerStore</code> 应与处理文档时注册查看引用的实例相同；生产使用时还需持久化和统一权限控制。</p><pre class="code-block"><code># Python + FastAPI 挂载示例（安装 adp_sdk、fastapi 等依赖）
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.concurrency import run_in_threadpool
+from fastapi.responses import Response
+from adp_sdk import ADPClient, ADPError, ViewerHandler, ViewerPending, ViewerStore
+from my_app.auth import require_current_user, can_review  # 业务系统实现
+
+app = FastAPI()
+adp = ADPClient(region=&quot;cn&quot;)  # 从服务端环境读取 ADP_API_KEY
+store = ViewerStore()
+handler = ViewerHandler(
+    store, client=adp, endpoint=&quot;/adp-sdk&quot;,
+    authorize_review=lambda owner, task_id, action: can_review(owner, task_id, action),
+)
+
+@app.post(&quot;/adp-sdk&quot;)
+async def sdk_action(request: Request):
+    owner = require_current_user(request)  # 返回业务用户 ID，未登录时拒绝
+    try:
+        body = await request.json()
+        return await run_in_threadpool(handler.handle, body, owner=owner)
+    except ViewerPending:
+        raise HTTPException(409, &quot;结果尚未就绪&quot;)
+    except LookupError:
+        raise HTTPException(404, &quot;结果不存在或无权访问&quot;)
+    except ValueError:
+        raise HTTPException(400, &quot;请求参数无效&quot;)
+    except ADPError:
+        raise HTTPException(502, &quot;上游请求失败，请核对结果&quot;)
+
+@app.get(&quot;/adp-sdk&quot;)
+def sdk_asset(request: Request, asset: str = None, page: int = None,
+              block: str = None, review: str = None, source: str = None,
+              image: str = None):
+    owner = require_current_user(request)
+    try:
+        if review:
+            item = handler.review_asset(review, owner=owner, source=source, image_id=image)
+        else:
+            item = handler.asset(asset, owner=owner, page=page, block=block)
+        return Response(content=item.content, media_type=item.mime)
+    except LookupError:
+        raise HTTPException(404, &quot;预览不存在或无权访问&quot;)
+    except ValueError:
+        raise HTTPException(400, &quot;请求参数无效&quot;)
+    except ADPError:
+        raise HTTPException(502, &quot;预览读取失败&quot;)</code></pre><p class="body-copy">审核读取返回 <code>{ task, viewer }</code>；提交后组件会回查审核状态。若提交结果不确定，应先回查，不要自动重复提交。查看和提交权限由业务服务校验，原文及分页图片也须通过经过授权的同源地址提供。</p>
+        <div class="notice"><strong>预览资源</strong><span>Python SDK 可提供审核原文与预览资源；Node.js 和 Java SDK 的业务宿主需提供受控的同源资源。PDF 精确定位还需要与坐标匹配的分页图和尺寸。</span></div>
+      </section>
+      
+      <section class="doc-section playground-intro" id="playground"><div class="section-kicker">PLAYGROUND <span>05</span></div><h2>在线体验</h2><p class="section-lead">填写 API Key 后，选择处理方式并加载文档，或使用协同任务 ID 体验审核。</p>
+        <div class="key-card"><div class="key-heading"><span class="key-icon">⌘</span><div><h3>配置体验环境</h3><p>密钥仅保存在案例服务进程的当前浏览器会话中，空闲两小时、清除密钥或结束服务后失效。请在可信网络体验，正式业务使用 HTTPS。</p></div></div><div class="key-fields"><label for="api-key">API Key<input id="api-key" type="password" autocomplete="off" spellcheck="false" placeholder="输入你的 API Key"></label><button type="button" class="primary" id="save-api-key">应用 Key</button><button type="button" class="secondary" id="clear-api-key">清除</button></div><p class="status" id="api-key-status" role="status"></p></div>
+      </section>
+      <div id="document-demo" class="demo-title"><div><span>DOCUMENT VIEWER</span><h2>文档处理体验</h2><p>选择解析或抽取应用，上传文档查看联动效果。</p></div><span class="live-indicator"><i></i> LIVE DEMO</span></div>
+      <div class="workspace">
+        <section class="card apps">
+          <div class="section-heading">
+            <h1>应用管理</h1>
+            <button type="button" class="secondary" id="refresh">刷新</button>
+          </div>
+          <div id="applications" aria-live="polite"></div>
+          <details id="create-panel">
+            <summary>新建高速抽取应用</summary>
+            <form id="create-app">
+              <label>应用名称 <input name="name" type="text" maxlength="64" required></label>
+              <div class="fields" id="fields"></div>
+              <div class="form-actions">
+                <button type="button" class="secondary" id="add-field">添加字段</button>
+                <button type="submit" class="primary">创建</button>
+              </div>
+            </form>
+          </details>
+          <p id="app-status" class="status" role="status"></p>
+        </section>
+        <section class="card process">
+          <div class="section-heading">
+            <h1>处理文档</h1>
+          </div>
+          <div class="operation-group" role="tablist" aria-label="处理方式">
+            <button type="button" id="tab-parse" role="tab" aria-selected="true" aria-controls="panel-parse">解析</button>
+            <button type="button" id="tab-extract" role="tab" aria-selected="false" aria-controls="panel-extract" tabindex="-1">高速抽取</button>
+          </div>
+          <form id="process-document">
+            <div id="panel-parse" role="tabpanel" aria-labelledby="tab-parse">
+              <label>解析应用
+                <select id="parse-app"><option value="">通用文档解析</option></select>
+              </label>
+              <label>解析模式
+                <select id="parse-mode">
+                  <option value="standard">标准解析</option>
+                  <option value="agentic_v2">增强解析 2.0</option>
+                  <option value="advance">增强解析</option>
+                  <option value="thai_ocr">泰语解析</option>
+                </select>
+              </label>
+            </div>
+            <div id="panel-extract" role="tabpanel" aria-labelledby="tab-extract" hidden>
+              <label>高速抽取应用
+                <select id="extract-app"><option value="">选择应用</option></select>
+              </label>
+            </div>
+            <label>PDF 或图片
+              <input id="document-file" name="file" type="file" accept=".pdf,.jpg,.jpeg,.png" required>
+            </label>
+            <button class="primary run" type="submit" id="run">运行解析</button>
+            <p id="job-status" class="status" role="status"></p>
+          </form>
+        </section>
+      </div>
+      <details class="card viewer-options">
+        <summary>组件外观与工具栏</summary>
+        <div class="viewer-options-fields">
+          <label>未选中标记 <input type="color" id="marker-color" value="#0e5ef3"></label>
+          <label>选中标记 <input type="color" id="selected-marker-color" value="#ff7d00"></label>
+          <label class="checkbox-label"><input type="checkbox" id="custom-toolbar-toggle">使用业务自定义按钮</label>
+          <button type="button" class="secondary" id="reset-viewer-colors">恢复默认颜色</button>
+        </div>
+      </details>
+      <adp-document-viewer id="viewer" endpoint="/adp-sdk" empty-result-title="解析结果" upload-hint="支持 PDF、PNG、JPEG，不超过 25 MiB"></adp-document-viewer>
+      <div class="demo-title review-title"><div><span>COLLABORATION</span><h2>人机协同体验</h2><p>加载协同任务，查看原文、修改字段并提交审核。</p></div><span class="live-indicator"><i></i> LIVE DEMO</span></div>
+      <section class="card review-demo" id="review-demo">
+        <div class="section-heading"><h1>人机协同审核</h1></div>
+        <form id="review-form" class="review-form">
+          <label>协同任务 ID <input id="review-task-id" name="task-id" type="text" required autocomplete="off" placeholder="输入协同任务 ID"></label>
+          <button class="primary" type="submit">加载任务</button>
+        </form>
+        <p id="review-status" class="status" role="status"></p>
+        <adp-collaboration-review id="review" endpoint="/adp-sdk" transport="sdk"></adp-collaboration-review>
+      </section>
+      <details class="card raw" id="raw-result" hidden>
+        <summary>原始结果</summary>
+        <pre id="raw-json"></pre>
+      </details>
+      <footer class="docs-footer"><span>ADP <b>·</b> FRONTEND COMPONENTS</span><a href="#top">返回顶部 ↑</a></footer>
+      </div></div>
+    </main>
+    <dialog id="rename-dialog" aria-labelledby="rename-title">
+      <form id="rename-app">
+        <h2 id="rename-title">重命名应用</h2>
+        <label>应用名称 <input name="name" type="text" maxlength="64" required></label>
+        <p id="rename-status" class="status" role="status"></p>
+        <div class="form-actions">
+          <button type="button" class="secondary" id="cancel-rename">取消</button>
+          <button type="submit" class="primary">保存</button>
+        </div>
+      </form>
+    </dialog>
+    <template id="field-template">
+      <div class="field">
+        <label>字段 <input class="field-name" type="text" maxlength="100" placeholder="例如发票号码" required></label>
+        <label>说明 <input class="field-prompt" type="text" maxlength="500" placeholder="例如保留号码中的前导零"></label>
+        <button type="button" class="secondary remove-field" aria-label="移除字段">移除</button>
+      </div>
+    </template>
+    <template id="viewer-toolbar-template">
+      <div slot="toolbar" class="custom-viewer-toolbar">
+        <strong>文档预览</strong>
+        <button type="button" data-viewer-action="previous">上一页</button>
+        <output data-viewer-page aria-live="polite">—</output>
+        <button type="button" data-viewer-action="next">下一页</button>
+        <button type="button" data-viewer-action="smaller" aria-label="缩小">−</button>
+        <output data-viewer-zoom>100%</output>
+        <button type="button" data-viewer-action="larger" aria-label="放大">+</button>
+        <button type="button" data-viewer-action="fit">适宽</button>
+      </div>
+    </template>
+  </body>
+</html>

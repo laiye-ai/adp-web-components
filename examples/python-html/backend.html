@@ -1,0 +1,812 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>ADP 后端 SDK 文档</title>
+    <link rel="stylesheet" href="/demo.css">
+    <script type="module" src="/adp-viewer-js/examples/python-html/navigation.js"></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a class="brand" href="/">ADP-SDK 开放文档中心</a>
+        <nav class="topnav" aria-label="页面导航">
+          <a href="#python-sdk"><span class="nav-emoji" aria-hidden="true">🐍</span>Python SDK</a><a href="#java-sdk"><span class="nav-emoji" aria-hidden="true">☕</span>Java SDK</a><a href="#nodejs-sdk"><span class="nav-emoji" aria-hidden="true">🟢</span>Node.js SDK</a><a href="/"><span class="nav-emoji" aria-hidden="true">🧩</span>前端组件</a><a href="/backend.md"><span class="nav-emoji" aria-hidden="true">🤖</span>AI 文档</a>
+        </nav>
+        <a class="topbar-cta" href="/#playground">开始体验 <span aria-hidden="true">↗</span></a>
+      </div>
+    </header>
+    <main>
+      <div class="doc-hero" id="top">
+        <div class="eyebrow"><span class="eyebrow-dot"></span> BACKEND SDK</div>
+        <h1>后端 SDK，<br><span>连接文档工作流。</span></h1>
+        <p>使用 Python、Java 或 Node.js 接入文档处理、应用管理与人工审核。简单对接前端组件时推荐挂载 SDK 的统一入口 <code>/adp-sdk</code>；需要定制时，可直接调用 SDK 方法并自行设计业务接口和流程。</p>
+        <div class="hero-actions" style="flex-wrap:wrap"><a class="hero-primary" href="#python-sdk">Python SDK <span aria-hidden="true">→</span></a><a class="hero-secondary" href="#java-sdk">Java SDK <span aria-hidden="true">→</span></a><a class="hero-secondary" href="#nodejs-sdk">Node.js SDK <span aria-hidden="true">→</span></a><a class="hero-secondary" href="/backend.md">AI / Markdown 文档 <span aria-hidden="true">↗</span></a></div>
+        <div class="hero-foot"><span>PyPI</span><span>GitHub Releases</span><span>npm</span></div>
+      </div>
+      <div class="doc-shell">
+        <aside class="docs-nav" aria-label="文档目录">
+          <div class="nav-label">后端 SDK</div><a href="#python-sdk">Python</a><a href="#java-sdk">Java</a><a href="#nodejs-sdk">Node.js</a>
+          <div class="nav-separator"></div><div class="nav-label">相关文档</div><a href="/">前端组件</a><a href="/backend.md">AI / Markdown 文档 ↗</a><a href="/components.md">前端 Markdown 文档 ↗</a>
+        </aside>
+        <div class="doc-content">
+<section class="doc-section sdk-guide" id="python-sdk"><div class="section-kicker">BACKEND SDK <span>PyPI</span></div><h2>Python SDK</h2>
+<p>Python 服务端 SDK 用于调用文档处理、文件上传、应用管理、人机协同、Webhook 和账号接口；也可为前端组件提供同源查看接口。安装包名为 <code>laiye-adp-sdk</code>，导入名为 <code>adp_sdk</code>，需要 Python 3.10 或更高版本。</p>
+<h3>安装和配置</h3>
+<pre class="code-block"><code class="language-bash">python -m pip install laiye-adp-sdk
+</code></pre>
+<p>API Key 可以在初始化客户端时直接传入，也可以通过环境变量提供。下面的值为占位符，实际使用时从服务端安全配置注入，不要提交到代码仓库，也不要传给浏览器。</p>
+<p>方式一：初始化时传入 <code>api_key</code>：</p>
+<pre class="code-block"><code class="language-python">from adp_sdk import ADPClient
+
+adp = ADPClient(api_key=&quot;YOUR_API_KEY&quot;, region=&quot;cn&quot;, tenant=&quot;laiye&quot;, timeout=120)
+# 全球区的 Key 使用：ADPClient(api_key=&quot;YOUR_API_KEY&quot;, region=&quot;global&quot;)
+</code></pre>
+<p>方式二：设置环境变量后，初始化时省略 <code>api_key</code>：</p>
+<pre class="code-block"><code class="language-powershell">$env:ADP_API_KEY = &quot;YOUR_API_KEY&quot;
+</code></pre>
+<pre class="code-block"><code class="language-bash">export ADP_API_KEY=&quot;YOUR_API_KEY&quot;
+</code></pre>
+<pre class="code-block"><code class="language-python">from adp_sdk import ADPClient
+
+adp = ADPClient(region=&quot;cn&quot;, tenant=&quot;laiye&quot;, timeout=120)
+# 全球区的 Key 使用：ADPClient(region=&quot;global&quot;)
+</code></pre>
+<p>显式传入非 <code>None</code> 的 <code>api_key</code> 优先于环境变量；省略或传入 <code>None</code> 时读取 <code>ADP_API_KEY</code>。空字符串是无效的 Key，不会回退到环境变量。<code>region</code> 为 <code>cn</code> 或 <code>global</code>，需与 Key 所属区域一致。<code>tenant</code> 默认为 <code>laiye</code>，<code>timeout</code> 为单次请求超时秒数；特殊部署可通过 <code>base_url</code> 指定 HTTP(S) 服务 origin。客户端方法均为同步调用。返回值保留服务的原始 JSON 外层结构，业务方仍需检查 <code>data</code>、任务状态及所需字段。</p>
+<h3>上传文件</h3>
+<pre class="code-block"><code class="language-python">from adp_sdk import ADPClient
+
+adp = ADPClient(region=&quot;cn&quot;)
+uploaded = adp.files.upload(&quot;invoice.pdf&quot;)
+file_id = uploaded[&quot;data&quot;][&quot;id&quot;]
+download_url = uploaded[&quot;data&quot;].get(&quot;download_url&quot;)
+print(&quot;文件 ID:&quot;, file_id)
+</code></pre>
+<p><code>files.upload(path, *, application_id=None, sharing_scope=None)</code> 接受本地文件路径；<code>sharing_scope</code> 可为 <code>user</code> 或 <code>application</code>。如接口返回了 <code>download_url</code>，可将其用于支持文件 URL 的处理接口。对应 <code>POST /open/agentic_engine/laiye/files/upload</code>。</p>
+<h3>文档解析</h3>
+<pre class="code-block"><code class="language-python">from adp_sdk import ADPClient, RECOGNIZE_APP
+
+adp = ADPClient(region=&quot;cn&quot;)
+result = adp.documents.parse(
+    app_id=RECOGNIZE_APP,
+    file_url=&quot;https://files.example.com/report.pdf&quot;,  # 替换为可访问的文件 URL
+    model_params={
+        &quot;recognize_config&quot;: {&quot;recognize_mode&quot;: &quot;standard&quot;, &quot;enable_highlight&quot;: 1},
+        &quot;save_convert_result&quot;: True,
+    },
+)
+print(result.get(&quot;data&quot;))
+</code></pre>
+<p>对应 <code>POST /app/doc/recognize</code>。保留分页预览可用于原文定位；具体位置数据和效果以实际返回结果为准。</p>
+<h3>高速抽取</h3>
+<p>使用已有应用直接抽取：</p>
+<pre class="code-block"><code class="language-python">from adp_sdk import ADPClient
+
+adp = ADPClient(region=&quot;cn&quot;)
+result = adp.documents.extract(
+    app_id=&quot;YOUR_HIGH_SPEED_APP_ID&quot;,
+    file_url=&quot;https://files.example.com/invoice.pdf&quot;,
+    enable_highlight=True,
+)
+print(result.get(&quot;data&quot;))
+</code></pre>
+<p>对应 <code>POST /app/doc/extract</code>。如果只想为本次请求指定字段，可使用以下直接抽取接口，无需先创建应用：</p>
+<pre class="code-block"><code class="language-python">result = adp.documents.extract_direct(
+    file={&quot;url&quot;: &quot;https://files.example.com/contract.pdf&quot;},
+    fields=[{&quot;name&quot;: &quot;合同编号&quot;, &quot;prompt&quot;: &quot;保留原始编号及前导零&quot;}, {&quot;name&quot;: &quot;合同金额&quot;}],
+)
+</code></pre>
+<p><code>extract_direct</code> 对应 <code>POST /app/doc/extract/direct-fast</code>；本地文件可由业务代码编码为 Base64 并使用 <code>file={&quot;base64&quot;: value}</code>。具体文件与字段限制以接口文档为准。</p>
+<h4>异步抽取与续查</h4>
+<pre class="code-block"><code class="language-python">submitted = adp.documents.submit_extract(
+    app_id=&quot;YOUR_HIGH_SPEED_APP_ID&quot;,
+    file_url=&quot;https://files.example.com/invoice.pdf&quot;,
+    enable_highlight=True,
+)
+task_id = submitted[&quot;data&quot;][&quot;task_id&quot;]
+
+# 持久化 task_id；稍后查询原任务，不重复提交。
+queried = adp.documents.query_extract(task_id)
+print(queried.get(&quot;data&quot;))
+</code></pre>
+<p>提交与查询分别对应 <code>POST /app/doc/extract/create/task</code>、<code>GET /app/doc/extract/query/task/{task_id}</code>。方法是同步 HTTP 调用，SDK 不自动轮询；业务代码应检查任务状态后再读取结果。</p>
+<h3>应用管理</h3>
+<pre class="code-block"><code class="language-python">from adp_sdk import ADPClient
+
+adp = ADPClient(region=&quot;cn&quot;)
+apps = adp.applications.list(limit=20)
+templates = adp.applications.templates()
+config = adp.applications.config(&quot;YOUR_APP_ID&quot;)
+</code></pre>
+<p>模板查询用于发现可用模板，不会执行文档抽取。获取或创建可用应用后，用其 <code>app_id</code> 调用 <code>documents.extract</code> 或异步提交接口；配置内容和应用权限以接口实际返回为准。SDK 还提供 <code>create(**payload)</code>、<code>update(app_id, **payload)</code>、<code>delete(app_id)</code>、版本发布与字段配置方法。</p>
+<h3>人机协同：查询与提交</h3>
+<p>异步抽取响应中的 <code>data.metadata.collaboration_task_id</code> 是协同任务 ID。先读取任务；仅在 <code>task_state == 2</code> 且业务审核人员完成确认时提交。以下字段名和值仅为示例，必须替换为该任务实际可提交的字段。</p>
+<pre class="code-block"><code class="language-python">from adp_sdk import ADPClient
+
+adp = ADPClient(region=&quot;cn&quot;)
+review_id = &quot;YOUR_COLLABORATION_TASK_ID&quot;
+task = adp.collaboration.get_task(review_id)
+if task[&quot;data&quot;][&quot;task_state&quot;] == 2:
+    # 业务系统完成字段核对和权限校验后调用；提交会完成该审核任务。
+    adp.collaboration.submit_result(
+        file_task_id=review_id,
+        collaboration_result=[{
+            &quot;field_name&quot;: &quot;invoice_number&quot;,
+            &quot;field_type&quot;: &quot;string&quot;,
+            &quot;field_values&quot;: [&quot;INV-002&quot;],
+        }],
+    )
+    confirmed = adp.collaboration.get_task(review_id)
+    print(confirmed[&quot;data&quot;].get(&quot;task_state&quot;))
+</code></pre>
+<p>分别对应 <code>GET /collaboration/task/{task_id}</code> 和 <code>POST /collaboration/result/update</code>。提交结果不确定时先查询任务，不要自动重复提交。普通字段的提交值为字符串数组；表格的 <code>table_values</code> 为行数组，行中单元格的 <code>field_values</code> 为包含 <code>field_value</code> 字符串的对象数组。</p>
+<h3>对接文档画布与审核组件</h3>
+<p>业务服务可挂载统一 <code>/adp-sdk</code> 入口，前端通过同源请求读取查看结果及审核任务。业务服务必须验证用户身份及其文档权限，不能直接信任浏览器传来的用户 ID；不要把 ADP API Key 放到前端。</p>
+<pre class="code-block"><code class="language-python">from adp_sdk import ADPClient, ViewerHandler, ViewerStore
+
+adp = ADPClient(region=&quot;cn&quot;)
+store = ViewerStore(max_entries=12, ttl=1800)
+handler = ViewerHandler(
+    store,
+    endpoint=&quot;/adp-sdk&quot;,
+    client=adp,
+    # task_access 是宿主业务系统提供的权限检查服务。
+    authorize_review=lambda owner, task_id, action: task_access.may_review(owner, task_id, action),
+)
+</code></pre>
+<p><code>authorize_review</code> 应分别检查 <code>review.get</code> 和 <code>review.submit</code> 权限；不配置时审核请求默认不放行。<code>ViewerStore</code> 是进程内临时缓存，注册与读取必须使用同一个实例；重启后引用失效，多实例生产部署需自行设计持久化与权限协调。</p>
+<p>业务处理完成后，可注册结果并把返回的查看引用交给画布组件：</p>
+<pre class="code-block"><code class="language-python">from adp_sdk import Preview
+
+# 以下变量由业务处理流程提供，owner 来自已验证的用户身份。
+preview = Preview(name=file_name, mime=mime, content=file_bytes)
+ref = store.register(owner=owner, kind=&quot;extract&quot;, preview=preview, response=completed_response)
+# 业务接口返回 {&quot;ref&quot;: ref}；浏览器调用 viewer.load(ref)。
+</code></pre>
+<p>已有异步任务也可调用 <code>store.register_task(owner=owner, kind=&quot;extract&quot;, preview=preview, task_id=task_id)</code> 注册引用，再等待原任务完成。<code>kind</code> 为 <code>parse</code> 或 <code>extract</code>。单页图片的精确定位还需为 <code>Preview</code> 提供对应的真实 <code>width</code>、<code>height</code>；PDF 的位置和分页预览也必须匹配。</p>
+<p>宿主在现有 Web 服务中提供以下路由，其中 <code>owner</code> 来自当前用户的业务登录会话：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>路由</th>
+<th>SDK 调用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>POST /adp-sdk</code></td>
+<td><code>handler.handle(body, owner=owner)</code>，读取 JSON 并返回 JSON</td>
+</tr>
+<tr>
+<td><code>GET /adp-sdk?asset=ID</code></td>
+<td><code>handler.asset(ID, owner=owner)</code>；<code>page=N</code> 返回分页预览，<code>block=ID</code> 返回图片块</td>
+</tr>
+<tr>
+<td><code>GET /adp-sdk?review=TASK_ID&amp;source=document</code></td>
+<td><code>handler.review_asset(TASK_ID, owner=owner, source=&quot;document&quot;)</code></td>
+</tr>
+<tr>
+<td><code>GET /adp-sdk?review=TASK_ID&amp;source=image&amp;image=IMAGE_ID</code></td>
+<td><code>handler.review_asset(TASK_ID, owner=owner, source=&quot;image&quot;, image_id=IMAGE_ID)</code></td>
+</tr>
+</tbody></table></div>
+<p>GET 返回 <code>Preview.content</code> 原始字节，响应的 <code>Content-Type</code> 使用 <code>Preview.mime</code>。每次资源请求都要校验访问权限；不能将任意外部地址当作预览代理。PDF、PNG、JPEG 预览使用 asset 路由；审核 Markdown 原文及 Excel 预览清单使用 review 资源路由。</p>
+<h4>统一动作请求</h4>
+<pre class="code-block"><code class="language-json">{&quot;version&quot;:1,&quot;action&quot;:&quot;viewer.result&quot;,&quot;ref&quot;:{&quot;kind&quot;:&quot;extract&quot;,&quot;id&quot;:&quot;YOUR_VIEW_REF_ID&quot;}}
+</code></pre>
+<pre class="code-block"><code class="language-json">{&quot;version&quot;:1,&quot;action&quot;:&quot;review.get&quot;,&quot;ref&quot;:{&quot;kind&quot;:&quot;collaboration&quot;,&quot;id&quot;:&quot;YOUR_TASK_ID&quot;}}
+</code></pre>
+<pre class="code-block"><code class="language-json">{&quot;version&quot;:1,&quot;action&quot;:&quot;review.submit&quot;,&quot;ref&quot;:{&quot;kind&quot;:&quot;collaboration&quot;,&quot;id&quot;:&quot;YOUR_TASK_ID&quot;},&quot;result&quot;:{&quot;file_task_id&quot;:&quot;YOUR_TASK_ID&quot;,&quot;collaboration_result&quot;:[{&quot;field_name&quot;:&quot;invoice_number&quot;,&quot;field_type&quot;:&quot;string&quot;,&quot;field_values&quot;:[&quot;INV-002&quot;]}]}}
+</code></pre>
+<p><code>review.get</code> 返回 <code>{ &quot;task&quot;: ..., &quot;viewer&quot;: ... }</code>。审核提交前 Handler 会重新检查任务状态、字段名称和类型；允许提交字段子集，但不允许缩减已有多值或将已有表格全部清空。单个 Handler 实例会阻止同一任务的并发提交；多实例需由业务系统协调。提交后回查；结果不确定时不要自动再次提交。</p>
+<p>完整前端接入、React/Vue 示例及 Python Web 路由示例见 <a href="/components.md">前端组件 Markdown 文档</a>。</p>
+<h3>错误处理</h3>
+<pre class="code-block"><code class="language-python">from adp_sdk import ADPClient, ADPError
+
+adp = ADPClient(region=&quot;cn&quot;)
+try:
+    response = adp.documents.query_extract(&quot;YOUR_TASK_ID&quot;)
+except ADPError as error:
+    print(&quot;HTTP 状态:&quot;, error.status)  # 连接失败时可能为 None
+    print(&quot;业务错误码:&quot;, error.code)   # 可能为 None
+    # error.response 包含原始错误响应；记录日志时由业务系统做好敏感信息保护。
+</code></pre>
+<p>HTTP 失败或业务错误会抛出 <code>ADPError</code>；无效本地参数可抛出 <code>ValueError</code>。SDK 不自动重试。宿主路由可将参数错误映射为 400、无权或不存在的资源映射为 404、<code>ViewerPending</code> 映射为 409，并妥善处理上游错误；不要将业务失败包装为成功。</p>
+<h3>常用方法与 OpenAPI</h3>
+<p>除上传文件外，下表路径前缀均为 <code>/open/agentic_doc_processor/{tenant}/v1</code>；<code>{tenant}</code> 对应客户端的 <code>tenant</code> 参数。SDK 不会因为查询模板自动执行抽取。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>SDK 方法</th>
+<th>HTTP 方法与路径</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>files.upload</code></td>
+<td><code>POST /open/agentic_engine/laiye/files/upload</code>（完整路径）</td>
+</tr>
+<tr>
+<td><code>documents.parse</code></td>
+<td><code>POST /app/doc/recognize</code></td>
+</tr>
+<tr>
+<td><code>documents.submit_parse</code> / <code>query_parse</code></td>
+<td><code>POST /app/doc/recognize/create/task</code> / <code>GET /app/doc/recognize/query/task/{task_id}</code></td>
+</tr>
+<tr>
+<td><code>documents.extract</code></td>
+<td><code>POST /app/doc/extract</code></td>
+</tr>
+<tr>
+<td><code>documents.submit_extract</code> / <code>query_extract</code></td>
+<td><code>POST /app/doc/extract/create/task</code> / <code>GET /app/doc/extract/query/task/{task_id}</code></td>
+</tr>
+<tr>
+<td><code>documents.extract_direct</code></td>
+<td><code>POST /app/doc/extract/direct-fast</code></td>
+</tr>
+<tr>
+<td><code>documents.convert</code> / <code>submit_convert</code> / <code>query_convert</code></td>
+<td><code>POST /doc/convert</code> / <code>POST /doc/convert/create/task</code> / <code>GET /doc/convert/query/task/{task_id}</code></td>
+</tr>
+<tr>
+<td><code>documents.classify</code> / <code>submit_classify</code> / <code>query_classify</code></td>
+<td><code>POST /app/doc/classify</code> / <code>POST /app/doc/classify/create/task</code> / <code>GET /app/doc/classify/query/task/{task_id}</code></td>
+</tr>
+<tr>
+<td><code>documents.extract_routed</code> / <code>submit_routed</code> / <code>query_routed</code></td>
+<td><code>POST /app/doc/extract/routed</code> / <code>POST /app/doc/extract/routed/create/task</code> / <code>GET /app/doc/extract/routed/query/task/{task_id}</code></td>
+</tr>
+<tr>
+<td><code>documents.verify_invoice</code></td>
+<td><code>POST /app/invoice/verify</code></td>
+</tr>
+<tr>
+<td><code>applications.list</code> / <code>templates</code></td>
+<td><code>GET /app-list</code> / <code>GET /app-manage/templates</code></td>
+</tr>
+<tr>
+<td><code>applications.create</code> / <code>update</code> / <code>config</code> / <code>delete</code></td>
+<td><code>POST /app-manage/create</code> / <code>POST /app-manage/update</code> / <code>POST /app-manage/config</code> / <code>POST /app-manage/delete</code></td>
+</tr>
+<tr>
+<td><code>applications.delete_version</code> / <code>publish_version</code> / <code>recommend_fields</code></td>
+<td><code>POST /app-manage/version/delete</code> / <code>POST /app-manage/version/publish</code> / <code>POST /app-manage/field-config/generate</code></td>
+</tr>
+<tr>
+<td><code>collaboration.get_task</code> / <code>submit_result</code></td>
+<td><code>GET /collaboration/task/{task_id}</code> / <code>POST /collaboration/result/update</code></td>
+</tr>
+<tr>
+<td><code>webhooks.events</code> / <code>list</code> / <code>create</code> / <code>update</code> / <code>delete</code> / <code>logs</code></td>
+<td><code>GET /webhook/events</code> / <code>GET /webhook/list</code> / <code>POST /webhook/create</code> / <code>POST /webhook/update</code> / <code>POST /webhook/delete</code> / <code>POST /webhook/logs</code></td>
+</tr>
+<tr>
+<td><code>account.payment</code></td>
+<td><code>GET /user/payment</code></td>
+</tr>
+</tbody></table></div>
+<p><code>invoke(operation, ...)</code> 可使用 SDK 已列出的 OpenAPI operationId；字段要求和响应结构以 <a href="https://adp-doc.laiye.com/">ADP OpenAPI 文档</a>为准。</p>
+</section>
+<section class="doc-section sdk-guide" id="java-sdk"><div class="section-kicker">BACKEND SDK <span>GitHub Releases</span></div><h2>Java SDK</h2>
+<p>Java SDK 面向业务服务，封装 ADP 的文件、文档处理、应用管理、人机协同等接口，并可提供浏览器组件所需的查看请求分发器。SDK 使用 JDK 17 或更高版本。</p>
+<h3>安装</h3>
+<p>从 <a href="https://github.com/laiye-ai/adp-sdk-java/releases/tag/v2.0.0">v2.0.0 发布页</a> 下载 <code>adp-sdk-2.0.0.jar</code> 和 <code>adp-sdk-2.0.0.pom</code>，在两个文件所在目录运行：</p>
+<pre class="code-block"><code class="language-sh">mvn install:install-file &quot;-Dfile=adp-sdk-2.0.0.jar&quot; &quot;-DpomFile=adp-sdk-2.0.0.pom&quot;
+</code></pre>
+<p>Maven <code>pom.xml</code>：</p>
+<pre class="code-block"><code class="language-xml">&lt;dependency&gt;
+  &lt;groupId&gt;com.laiye.adp&lt;/groupId&gt;
+  &lt;artifactId&gt;adp-sdk&lt;/artifactId&gt;
+  &lt;version&gt;2.0.0&lt;/version&gt;
+&lt;/dependency&gt;
+</code></pre>
+<p>运行环境需要 JDK 17+；Jackson 作为 SDK 的 Maven 传递依赖引入。SDK 的方法返回 Jackson <code>JsonNode</code>，字段以接口实际响应为准。</p>
+<h3>鉴权与初始化</h3>
+<p>API Key 可以在初始化时直接传入，也可以通过环境变量 <code>ADP_API_KEY</code> 提供。下面的 Key 是占位符，实际使用时可从业务系统的安全配置中取得。区域必须与 Key 对应，中国区为 <code>cn</code>，全球区为 <code>global</code>。</p>
+<pre class="code-block"><code class="language-java">import com.laiye.adp.AdpClient;
+import java.time.Duration;
+
+// 直接传入 API Key；可将占位符替换为业务系统提供的密钥。
+AdpClient adp = new AdpClient(&quot;YOUR_API_KEY&quot;);
+
+// 也可省略参数，从环境变量 ADP_API_KEY 读取。
+// AdpClient fromEnv = new AdpClient();
+
+// 或在服务端显式配置：Key、区域、租户、baseUrl、单次 HTTP 超时。
+// baseUrl 为 null 时使用该区域的默认地址。
+// AdpClient global = new AdpClient(
+//     &quot;YOUR_GLOBAL_API_KEY&quot;, &quot;global&quot;, &quot;laiye&quot;, null, Duration.ofSeconds(180)
+// );
+</code></pre>
+<p>非空构造参数优先于环境变量；未提供或传入空白 Key 时读取 <code>ADP_API_KEY</code>，两者均为空时抛出 <code>IllegalArgumentException</code>。区域和租户未传时分别读取 <code>ADP_REGION</code>、<code>ADP_TENANT</code>，默认 <code>cn</code>、<code>laiye</code>。不要将真实密钥提交到仓库或传给浏览器。单次 HTTP 超时不等于异步任务的完成时限。示例中的变量、应用 ID、文件地址与任务 ID 需由业务系统提供。</p>
+<h3>第一次调用：查询应用</h3>
+<p>将以下内容保存为 <code>Main.java</code>；配置环境变量并添加依赖后运行：</p>
+<pre class="code-block"><code class="language-java">import com.laiye.adp.AdpClient;
+import com.laiye.adp.AdpException;
+import java.io.UncheckedIOException;
+import java.util.Map;
+
+public class Main {
+    public static void main(String[] args) {
+        AdpClient adp = new AdpClient();
+        try {
+            var apps = adp.applications().list(Map.of(&quot;limit&quot;, 20));
+            System.out.println(apps.toPrettyString());
+        } catch (AdpException error) {
+            System.err.println(&quot;请求失败，HTTP=&quot; + error.statusCode()
+                    + &quot;，requestId=&quot; + error.requestId());
+        } catch (UncheckedIOException error) {
+            System.err.println(&quot;网络请求失败：&quot; + error.getMessage());
+        }
+    }
+}
+</code></pre>
+<p>以下 Java 代码块是放在业务方法中的片段，除明确标注外共享 <code>AdpClient adp = new AdpClient();</code>、<code>import java.util.Map;</code> 与 <code>import java.util.List;</code>。业务输入请在使用前校验。</p>
+<h3>上传文件</h3>
+<pre class="code-block"><code class="language-java">import java.nio.file.Path;
+
+var uploaded = adp.files().upload(Path.of(&quot;invoice.pdf&quot;));
+String fileId = uploaded.at(&quot;/data/id&quot;).asText();
+String downloadUrl = uploaded.at(&quot;/data/download_url&quot;).asText();
+if (fileId.isBlank() || downloadUrl.isBlank()) {
+    throw new IllegalStateException(&quot;上传响应缺少文件 ID 或下载地址&quot;);
+}
+</code></pre>
+<p><code>upload(path, applicationId, sharingScope)</code> 还可传应用 ID 与共享范围，省略时传 <code>null</code>；<code>sharingScope</code> 为 <code>user</code> 或 <code>application</code>。这是独立上传操作，接口为 <code>POST /open/agentic_engine/laiye/files/upload</code>。可把 <code>downloadUrl</code> 提供给支持 <code>file_url</code> 的文档处理接口。</p>
+<h3>文档解析和高速抽取</h3>
+<p>使用现有解析应用处理文档；<code>parseAppId</code> 和 <code>fileUrl</code> 分别来自业务配置和上一步上传结果：</p>
+<pre class="code-block"><code class="language-java">String parseAppId = System.getenv(&quot;ADP_PARSE_APP_ID&quot;);
+String fileUrl = downloadUrl;
+var parsed = adp.documents().parse(Map.of(
+    &quot;app_id&quot;, parseAppId,
+    &quot;file_url&quot;, fileUrl,
+    &quot;model_params&quot;, Map.of(&quot;recognize_config&quot;, Map.of(
+        &quot;recognize_mode&quot;, &quot;standard&quot;, &quot;enable_highlight&quot;, 1
+    ))
+));
+System.out.println(parsed.path(&quot;data&quot;).path(&quot;doc_recognize_result&quot;).toPrettyString());
+</code></pre>
+<p>已有高速抽取应用时，直接调用抽取：</p>
+<pre class="code-block"><code class="language-java">String extractAppId = System.getenv(&quot;ADP_EXTRACT_APP_ID&quot;);
+var extracted = adp.documents().extract(Map.of(
+    &quot;app_id&quot;, extractAppId,
+    &quot;file_url&quot;, fileUrl,
+    &quot;enable_highlight&quot;, true
+));
+System.out.println(extracted.path(&quot;data&quot;).path(&quot;extraction_result&quot;).toPrettyString());
+</code></pre>
+<p>也可以在本次请求中直接指定字段，无需创建抽取应用：</p>
+<pre class="code-block"><code class="language-java">var direct = adp.documents().extractDirect(Map.of(
+    &quot;file&quot;, Map.of(&quot;url&quot;, fileUrl),
+    &quot;fields&quot;, List.of(
+        Map.of(&quot;name&quot;, &quot;发票号码&quot;),
+        Map.of(&quot;name&quot;, &quot;价税合计&quot;, &quot;prompt&quot;, &quot;提取含税总金额并保留币种&quot;)
+    )
+));
+System.out.println(direct.toPrettyString());
+</code></pre>
+<p>处理一次文件可能产生用量；是否返回 <code>usage</code> 及其位置以实际响应为准。应用 ID、文件 URL 必须属于当前区域并具有相应访问权限。</p>
+<h3>异步任务</h3>
+<pre class="code-block"><code class="language-java">var submitted = adp.documents().submitExtract(Map.of(
+    &quot;app_id&quot;, extractAppId,
+    &quot;file_url&quot;, fileUrl,
+    &quot;enable_highlight&quot;, true
+));
+String taskId = submitted.at(&quot;/data/task_id&quot;).asText();
+if (taskId.isBlank()) throw new IllegalStateException(&quot;响应中没有 task_id&quot;);
+
+// 持久化 taskId；之后使用同一个 ID 查询，而不是重新提交。
+var queried = adp.documents().queryExtract(taskId);
+System.out.println(queried.toPrettyString());
+</code></pre>
+<p>解析使用 <code>submitParse(request)</code> 与 <code>queryParse(taskId)</code>。SDK 不自动轮询；HTTP 请求成功不代表任务已完成，需检查响应的 <code>data.status</code>。请求中断或结果未返回时，应先查询原任务，避免重复创建处理任务。</p>
+<h3>应用与模板</h3>
+<pre class="code-block"><code class="language-java">var apps = adp.applications().list(Map.of(&quot;limit&quot;, 20));
+var templates = adp.applications().listTemplates(Map.of(&quot;limit&quot;, 20));
+var config = adp.applications().getConfig(Map.of(&quot;app_id&quot;, extractAppId));
+</code></pre>
+<p>模板列表用于发现可用模板，并不直接处理文件。选择符合业务场景的应用或模板并按服务要求完成应用配置后，将实际可用的应用 ID 传给 <code>extract</code> 或 <code>submitExtract</code>。其他管理方法包括 <code>create</code>、<code>update</code>、<code>delete</code>、<code>generateFields</code>、<code>publishVersion</code> 和 <code>deleteVersion</code>；变更操作会影响实际账号。</p>
+<h3>人机协同</h3>
+<p>开启协同的异步抽取响应可能包含 <code>data.metadata.collaboration_task_id</code>。使用协同任务 ID 查询，并在任务处于待处理状态 <code>2</code> 时按业务审核结果提交：</p>
+<pre class="code-block"><code class="language-java">String reviewId = System.getenv(&quot;ADP_REVIEW_TASK_ID&quot;);
+var task = adp.collaboration().getTask(reviewId);
+if (task.at(&quot;/data/task_state&quot;).asInt() == 2) {
+    // 以下字段和值必须替换为当前任务中经审核确认的实际字段与值。
+    var submittedReview = adp.collaboration().submitResult(Map.of(
+        &quot;file_task_id&quot;, reviewId,
+        &quot;collaboration_result&quot;, List.of(Map.of(
+            &quot;field_name&quot;, &quot;invoice_number&quot;, &quot;field_type&quot;, &quot;string&quot;,
+            &quot;field_values&quot;, List.of(&quot;INV-002&quot;)
+        ))
+    ));
+    // 提交后重新读取，以服务端状态与字段值为准。
+    var checked = adp.collaboration().getTask(reviewId);
+    System.out.println(checked.toPrettyString());
+}
+</code></pre>
+<p>提交会完成审核。网络错误不代表提交一定失败，应先用原任务 ID 回查，不要自动重复提交。表格与多值字段需按实际任务及接口结构构造；不可把示例字段应用到其他任务。</p>
+<h3>后端常用方法与 OpenAPI 对照</h3>
+<p>除独立上传外，下表路径均相对于 <code>/open/agentic_doc_processor/{tenant}/v1</code>；<code>tenant</code> 默认 <code>laiye</code>。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Java 方法</th>
+<th>HTTP 方法与路径</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>documents().parse(request)</code></td>
+<td><code>POST /app/doc/recognize</code></td>
+<td>同步解析</td>
+</tr>
+<tr>
+<td><code>documents().submitParse(request)</code> / <code>queryParse(id)</code></td>
+<td><code>POST /app/doc/recognize/create/task</code>；<code>GET /app/doc/recognize/query/task/{task_id}</code></td>
+<td>提交并查询解析任务</td>
+</tr>
+<tr>
+<td><code>documents().extract(request)</code></td>
+<td><code>POST /app/doc/extract</code></td>
+<td>通过应用抽取</td>
+</tr>
+<tr>
+<td><code>documents().extractDirect(request)</code></td>
+<td><code>POST /app/doc/extract/direct-fast</code></td>
+<td>本次指定字段直接抽取</td>
+</tr>
+<tr>
+<td><code>documents().submitExtract(request)</code> / <code>queryExtract(id)</code></td>
+<td><code>POST /app/doc/extract/create/task</code>；<code>GET /app/doc/extract/query/task/{task_id}</code></td>
+<td>提交并查询抽取任务</td>
+</tr>
+<tr>
+<td><code>applications().list(query)</code></td>
+<td><code>GET /app-list</code></td>
+<td>查询应用</td>
+</tr>
+<tr>
+<td><code>applications().listTemplates(query)</code></td>
+<td><code>GET /app-manage/templates</code></td>
+<td>查询抽取应用模板</td>
+</tr>
+<tr>
+<td><code>applications().getConfig(request)</code></td>
+<td><code>POST /app-manage/config</code></td>
+<td>读取应用配置</td>
+</tr>
+<tr>
+<td><code>collaboration().getTask(id)</code></td>
+<td><code>GET /collaboration/task/{task_id}</code></td>
+<td>查询协同任务</td>
+</tr>
+<tr>
+<td><code>collaboration().submitResult(request)</code></td>
+<td><code>POST /collaboration/result/update</code></td>
+<td>提交审核</td>
+</tr>
+</tbody></table></div>
+<p><code>documents()</code> 还提供转换、分类、路由抽取及国内发票验真；<code>webhooks()</code> 和 <code>account()</code> 提供订阅与账户查询。所有请求体均对应公开 OpenAPI 字段，SDK 的 <code>execute</code> 与 <code>executeAsync</code> 也可按 <code>AdpOperation</code> 枚举调用。</p>
+<h3>对接前端组件：<code>/adp-sdk</code></h3>
+<p>用户浏览器只访问业务服务同源接口，Java 服务持有 API Key。<code>ViewerHandler</code> 可以处理查看与审核动作；业务系统负责身份认证、任务授权、原文件和图片的安全同源访问。<code>viewer.load(ref)</code> 适用于已有的解析或抽取异步任务引用，<code>review.load(taskId)</code> 使用协同任务 ID。</p>
+<p>下面是供业务服务调用的可编译工厂方法；所有权限判断与文件映射由接入方提供，示例不创建允许所有人的默认权限：</p>
+<pre class="code-block"><code class="language-java">import com.laiye.adp.AdpClient;
+import com.laiye.adp.ViewerHandler;
+import java.util.function.BiPredicate;
+import java.util.function.Function;
+
+public class ViewerBridge {
+    public static ViewerHandler create(
+            AdpClient adp,
+            BiPredicate&lt;String, ViewerHandler.Ref&gt; canView,
+            BiPredicate&lt;String, ViewerHandler.Ref&gt; canSubmit,
+            Function&lt;ViewerHandler.Ref, ViewerHandler.Preview&gt; preview,
+            ViewerHandler.ReviewSource reviewSource) {
+        return new ViewerHandler(adp, canView, preview, null, canSubmit, reviewSource);
+    }
+}
+</code></pre>
+<p><code>canView</code> 接收已认证主体与任务引用；<code>canSubmit</code> 必须独立检查审核权限。<code>preview</code> 返回业务服务提供、受保护的同源 PDF/PNG/JPEG 地址，示例：<code>new ViewerHandler.Preview(&quot;/documents/FILE_ID&quot;, &quot;application/pdf&quot;, &quot;invoice.pdf&quot;)</code>。<code>reviewSource</code> 可提供 <code>ReviewAssets</code>（原文件、逐页图片、Markdown 或 Excel 预览）；不需要时可传 <code>null</code>。所有原文、分页图和表格图片 GET 都由宿主提供，并在读取时重新校验资源与用户权限；SDK 不自动创建文件代理或转换 PDF 页图。</p>
+<p>业务服务可在现有 HTTP 路由中调用 <code>handler.dispatch(jsonNode, principal)</code>，根据 <code>Reply.status()</code> 和 <code>Reply.body()</code> 写回响应；使用 JDK <code>HttpServer</code> 时也可用 <code>handler.asHttpHandler(resolvePrincipal)</code> 挂载 POST 路由。<code>principal</code> 必须由业务服务认证得到，不能直接信任请求体中的身份字段。</p>
+<h4>审核读取与提交协议</h4>
+<pre class="code-block"><code class="language-http">POST /adp-sdk
+Content-Type: application/json
+
+{&quot;version&quot;:1,&quot;action&quot;:&quot;review.get&quot;,&quot;ref&quot;:{&quot;kind&quot;:&quot;collaboration&quot;,&quot;id&quot;:&quot;TASK_ID&quot;}}
+</code></pre>
+<p>读取返回 <code>{ &quot;task&quot;: ..., &quot;viewer&quot;: ... }</code>。提交使用同一入口：</p>
+<pre class="code-block"><code class="language-json">{&quot;version&quot;:1,&quot;action&quot;:&quot;review.submit&quot;,&quot;ref&quot;:{&quot;kind&quot;:&quot;collaboration&quot;,&quot;id&quot;:&quot;TASK_ID&quot;},&quot;result&quot;:{&quot;file_task_id&quot;:&quot;TASK_ID&quot;,&quot;collaboration_result&quot;:[{&quot;field_name&quot;:&quot;invoice_number&quot;,&quot;field_type&quot;:&quot;string&quot;,&quot;field_values&quot;:[&quot;INV-002&quot;]}]}}
+</code></pre>
+<p>分发器会校验权限、任务状态、字段类型及可保存范围；同一实例拒绝同任务并发提交，多实例需要业务侧协调。提交结果不确定时先回查。<code>task.status</code>、<code>viewer.result</code>、<code>viewer.preview</code> 使用 <code>parse</code> 或 <code>extract</code> 引用；异步结果未完成时 <code>viewer.result</code> 返回 HTTP 409，组件不自动轮询。标准库 HTTP 适配器的请求体上限为 5 MiB。</p>
+<p>Java SDK 不自动准备 PDF 分页图。需要精确定位时，由宿主提供与提取坐标匹配的页图及实际宽高；没有匹配页图时不要承诺精确框选。同步处理结果可由业务系统转换成查看结果契约后使用前端组件 <code>show(result)</code>。</p>
+<h3>错误处理</h3>
+<p><code>AdpException</code> 表示 HTTP 或业务响应错误，可读取 <code>statusCode()</code>、<code>requestId()</code>、<code>response()</code> 和 <code>retryAfter()</code>；传输问题可能抛出 <code>UncheckedIOException</code>。SDK 不会自动重试提交。记录错误时避免输出 API Key 或不必要的业务文件内容；对于异步任务或审核提交结果不确定的场景，优先使用已知任务 ID 回查。</p>
+</section>
+<section class="doc-section sdk-guide" id="nodejs-sdk"><div class="section-kicker">BACKEND SDK <span>npm</span></div><h2>Node.js SDK</h2>
+<p>Node.js SDK 供业务服务调用 ADP，支持文件上传、文档解析与抽取、应用管理及人机协同，也可为前端组件提供统一的查看入口。需要 Node.js 22 或以上；示例使用 ES Modules。</p>
+<h3>安装与配置</h3>
+<pre class="code-block"><code class="language-bash">npm install @laiye-adp/sdk
+</code></pre>
+<p>API Key 可以在初始化时直接传入，也可以通过环境变量提供；中国区与全球区分别使用对应区域的 Key。下面的 Key 是占位符，实际使用时可从业务系统的安全配置中取得。</p>
+<p>业务项目的 <code>package.json</code> 设置 <code>&quot;type&quot;: &quot;module&quot;</code>，或将示例保存为 <code>.mjs</code>：</p>
+<pre class="code-block"><code class="language-js">import { AdpClient } from &#39;@laiye-adp/sdk&#39;;
+
+// 直接传入 API Key；可将占位符替换为业务系统提供的密钥。
+const client = new AdpClient({ apiKey: &#39;YOUR_API_KEY&#39;, region: &#39;cn&#39; });
+
+// 也可以省略 apiKey，从环境变量 ADP_API_KEY 读取。
+// const clientFromEnv = new AdpClient({ region: &#39;cn&#39; });
+// 全球区：new AdpClient({ apiKey: &#39;YOUR_GLOBAL_API_KEY&#39;, region: &#39;global&#39;, language: &#39;en&#39; });
+</code></pre>
+<p>显式传入 <code>apiKey</code> 时使用该值；省略或传入 <code>undefined</code> 时读取 <code>ADP_API_KEY</code>。空字符串不会回退到环境变量，会触发参数错误。不要将真实密钥提交到仓库或传给浏览器。<code>tenant</code> 默认 <code>laiye</code>，<code>timeoutMs</code> 默认 60000 毫秒；需要对接其他部署时可设置 <code>baseURL</code> 为可信的 HTTPS 服务源。每个方法返回 Promise；响应保留接口的 <code>code</code>、<code>message</code> 和 <code>data</code> 等字段。</p>
+<p>如选择环境变量，可按使用的系统设置：</p>
+<pre class="code-block"><code class="language-bash"># macOS / Linux
+export ADP_API_KEY=&#39;YOUR_API_KEY&#39;
+</code></pre>
+<pre class="code-block"><code class="language-powershell"># Windows PowerShell
+$env:ADP_API_KEY = &#39;YOUR_API_KEY&#39;
+</code></pre>
+<h3>上传文件</h3>
+<p>独立上传返回的文件 ID 和下载地址可供后续支持文件 URL 的接口使用：</p>
+<pre class="code-block"><code class="language-js">const uploaded = await client.files.upload({ chunk: &#39;./invoice.pdf&#39; });
+const fileId = uploaded.data?.id;
+const downloadUrl = uploaded.data?.download_url;
+console.log({ fileId, downloadUrl });
+</code></pre>
+<p><code>chunk</code> 可为服务端本地文件路径或 <code>Blob</code>；还可按需提供 <code>application_id</code>、<code>sharing_scope</code>、<code>fileName</code> 和 <code>contentType</code>。<a href="https://adp-doc.laiye.com/api-reference/adp-api/workflow-files/upload-doc-flow-file">文件上传 OpenAPI</a></p>
+<h3>文档解析与抽取</h3>
+<p>使用 <code>fileFromPath</code> 读取服务端文件；对应接口也可使用 <code>file_url</code>。解析应用 ID、高速抽取应用 ID 从当前区域可用的应用中获取。</p>
+<pre class="code-block"><code class="language-js">import { fileFromPath } from &#39;@laiye-adp/sdk&#39;;
+
+// 文档解析：app_id 换成当前可用的解析应用 ID。
+const parsed = await client.documents.parse({
+  app_id: &#39;YOUR_PARSE_APP_ID&#39;,
+  ...await fileFromPath(&#39;./invoice.pdf&#39;),
+  model_params: { recognize_config: { recognize_mode: &#39;standard&#39;, enable_highlight: 1 } },
+});
+console.log(parsed.data);
+
+// 高速应用抽取：直接提交，不需要先运行解析。
+const extracted = await client.documents.extract({
+  app_id: &#39;YOUR_HIGH_SPEED_APP_ID&#39;,
+  ...await fileFromPath(&#39;./invoice.pdf&#39;),
+  enable_highlight: true,
+});
+console.log(extracted.data?.extraction_result);
+</code></pre>
+<p>不创建应用时，可使用高速自定义字段直接抽取。注意此方法的文件结构与 <code>fileFromPath</code> 返回对象不同：</p>
+<pre class="code-block"><code class="language-js">const file = await fileFromPath(&#39;./invoice.pdf&#39;);
+const direct = await client.documents.extractDirect({
+  file: { base64: file.file_base64 },
+  fields: [
+    { name: &#39;发票号码&#39;, prompt: &#39;保留原始编号格式&#39; },
+    { name: &#39;金额&#39; },
+  ],
+});
+console.log(direct.data?.extraction_result);
+</code></pre>
+<p><code>fields</code> 为 1～20 项；每项的 <code>name</code> 必填、<code>prompt</code> 可选。文件 URL 使用 <code>file: { url: &#39;https://example.com/invoice.pdf&#39; }</code>。</p>
+<h4>异步提交与查询</h4>
+<p>异步提交一次后保存返回的任务 ID，再按需查询同一任务。SDK 不会自动轮询或重复提交。</p>
+<pre class="code-block"><code class="language-js">const submitted = await client.documents.submitExtract({
+  app_id: &#39;YOUR_HIGH_SPEED_APP_ID&#39;,
+  ...await fileFromPath(&#39;./invoice.pdf&#39;),
+  enable_highlight: true,
+});
+const taskId = submitted.data?.task_id;
+if (!taskId) throw new Error(&#39;未取得任务 ID&#39;);
+
+// 将 taskId 与用户和文件的关联保存在业务系统中。
+const task = await client.documents.getExtract(taskId);
+console.log(task.data?.status, task.data?.usage);
+</code></pre>
+<p>解析的对应方法为 <code>submitParse</code> / <code>getParse</code>。查询未完成时，可按接口状态进行有总时限的退避轮询；超时后保存原 ID 续查，不要重新提交文档。</p>
+<h3>应用管理</h3>
+<pre class="code-block"><code class="language-js">const apps = await client.applications.list({ ai_function: 1425, limit: 20, offset: 0 });
+console.log(apps.data);
+
+const created = await client.applications.create({
+  app_name: &#39;采购订单高速抽取&#39;,
+  ai_function: 1425,
+  extract_fields: [
+    { field_key: &#39;order_no&#39;, field_name: &#39;订单号&#39;, field_type: &#39;string&#39;, field_prompt: &#39;提取采购订单编号&#39; },
+  ],
+});
+console.log(created.data);
+
+// 替换为业务系统中保存的实际应用 ID。
+// await client.applications.getConfig({ app_id: &#39;YOUR_APP_ID&#39; });
+// await client.applications.update({ app_id: &#39;YOUR_APP_ID&#39;, app_name: &#39;新名称&#39; });
+// await client.applications.delete({ app_id: &#39;YOUR_APP_ID&#39; });
+// await client.applications.listTemplates({ limit: 20, offset: 0 });
+</code></pre>
+<p>查询模板用于发现可用配置；后续需要创建或选择实际应用，再使用该应用 ID 调用抽取。</p>
+<h3>人机协同审核</h3>
+<p>异步抽取进入协同审核后，可从响应的 <code>data.metadata.collaboration_task_id</code> 获取协同任务 ID。先查询任务并确认当前用户有权审核；状态为 <code>2</code> 时才提交修改。成功提交会完成审核。<a href="https://adp-doc.laiye.com/api-reference/collaboration">人机协同 OpenAPI</a></p>
+<pre class="code-block"><code class="language-js">const reviewId = &#39;YOUR_COLLABORATION_TASK_ID&#39;;
+const review = await client.collaboration.getTask(reviewId);
+if (review.data?.task_state === 2) {
+  await client.collaboration.submitResult({
+    file_task_id: reviewId,
+    collaboration_result: [{
+      field_name: &#39;invoice_number&#39;,
+      field_type: &#39;string&#39;,
+      field_values: [&#39;INV-002&#39;],
+    }],
+  });
+  const confirmed = await client.collaboration.getTask(reviewId);
+  console.log(confirmed.data?.task_state, confirmed.data?.output_result);
+}
+</code></pre>
+<p>字段名和类型须来自当前任务及其应用配置；此示例仅为单值字段的提交格式。提交网络中断或结果不确定时先查询任务，避免重复提交。对于前端审核组件，推荐使用下节统一入口，其 <code>review.submit</code> 还会检查任务状态和提交结构。</p>
+<h3>前端组件的统一 <code>/adp-sdk</code> 入口</h3>
+<p><code>createViewerHandler</code> 返回分发函数，不会创建 HTTP 服务。业务服务需提供当前已认证的用户、任务读取与提交权限，以及经过授权的同源资源地址。以下 <code>taskAccess</code> 和 <code>taskFiles</code> 代表业务系统自行实现的服务，不是 SDK API：</p>
+<pre class="code-block"><code class="language-js">import { AdpClient, createViewerHandler } from &#39;@laiye-adp/sdk&#39;;
+import { taskAccess, taskFiles } from &#39;./your-business-services.js&#39;;
+
+const client = new AdpClient({ region: &#39;cn&#39; });
+const handleSdk = createViewerHandler({
+  client,
+  authorize: (principal, ref) =&gt;
+    taskAccess.canRead(principal.id, ref.kind, ref.id),
+  authorizeSubmit: (principal, ref) =&gt;
+    taskAccess.canReview(principal.id, ref.id),
+  // 返回该任务的受控同源预览，文件 GET 请求也要验证权限。
+  reviewPreview: ({ principal, ref, task }) =&gt;
+    taskFiles.getReviewPreview(principal.id, ref.id, task),
+  // 异步解析/抽取任务的原文预览；返回同源文件地址。
+  preview: (ref, principal) =&gt; taskFiles.getPreview(principal.id, ref.kind, ref.id),
+});
+
+// 将业务框架解析后的 JSON 和已认证用户传入；根据 status/body 写回 HTTP 响应。
+export async function dispatchSdkRequest(message, principal) {
+  return handleSdk(message, principal); // { status, body }
+}
+</code></pre>
+<p>业务框架应挂载 <code>POST /adp-sdk</code>，将请求体与用户交给 <code>dispatchSdkRequest</code>，再按结果的 <code>status</code> 和 <code>body</code> 返回 JSON。浏览器端使用 <code>&lt;adp-document-viewer endpoint=&quot;/adp-sdk&quot;&gt;</code>，或 <code>&lt;adp-collaboration-review endpoint=&quot;/adp-sdk&quot; transport=&quot;sdk&quot;&gt;</code>。</p>
+<p>请求示例：</p>
+<pre class="code-block"><code class="language-json">{&quot;version&quot;:1,&quot;action&quot;:&quot;viewer.result&quot;,&quot;ref&quot;:{&quot;kind&quot;:&quot;extract&quot;,&quot;id&quot;:&quot;YOUR_TASK_ID&quot;}}
+</code></pre>
+<pre class="code-block"><code class="language-json">{&quot;version&quot;:1,&quot;action&quot;:&quot;review.get&quot;,&quot;ref&quot;:{&quot;kind&quot;:&quot;collaboration&quot;,&quot;id&quot;:&quot;YOUR_REVIEW_TASK_ID&quot;}}
+</code></pre>
+<pre class="code-block"><code class="language-json">{&quot;version&quot;:1,&quot;action&quot;:&quot;review.submit&quot;,&quot;ref&quot;:{&quot;kind&quot;:&quot;collaboration&quot;,&quot;id&quot;:&quot;YOUR_REVIEW_TASK_ID&quot;},&quot;result&quot;:{&quot;file_task_id&quot;:&quot;YOUR_REVIEW_TASK_ID&quot;,&quot;collaboration_result&quot;:[{&quot;field_name&quot;:&quot;invoice_number&quot;,&quot;field_type&quot;:&quot;string&quot;,&quot;field_values&quot;:[&quot;INV-002&quot;]}]}}
+</code></pre>
+<p><code>review.get</code> 返回 <code>{ task, viewer }</code>；<code>review.submit</code> 提交后应再执行 <code>review.get</code> 确认状态和值。默认没有提交权限，须明确提供 <code>authorizeSubmit</code>。SDK 对单个分发器实例内同一任务的并发提交进行保护，多实例需业务系统协调。自定义 <code>resolve</code> 接管审核动作时，宿主还需自行检查任务状态与字段内容。</p>
+<h4>原文件、分页图与定位</h4>
+<p>Node.js 分发器不自动托管或代理预览文件。<code>reviewPreview</code> 可返回 <code>{ preview, pages, documentPreview }</code>：<code>preview</code> 提供 PDF、PNG、JPEG 同源原文描述；<code>pages</code> 可提供与坐标匹配的分页图及真实宽高；<code>documentPreview</code> 可提供 Excel 表格清单或 Markdown 同源地址。宿主须实现资源 GET，并在每次下载时重新检查用户对任务及文件的权限。不要代理任意用户指定的外部 URL。</p>
+<p>例如，业务文件服务可以为审核任务返回以下结构；URL 对应的路由由业务服务实现：</p>
+<pre class="code-block"><code class="language-json">{
+  &quot;preview&quot;: { &quot;url&quot;: &quot;/review-files/TASK_ID/document&quot;, &quot;mime&quot;: &quot;application/pdf&quot;, &quot;name&quot;: &quot;invoice.pdf&quot; },
+  &quot;pages&quot;: [{
+    &quot;page&quot;: 1, &quot;width&quot;: 1000, &quot;height&quot;: 1400,
+    &quot;preview&quot;: { &quot;url&quot;: &quot;/review-files/TASK_ID/page-1&quot;, &quot;mime&quot;: &quot;image/png&quot;, &quot;name&quot;: &quot;page-1.png&quot; }
+  }]
+}
+</code></pre>
+<p>单页图片定位需要匹配图片的实际宽高。PDF 精确区域定位需要与结果坐标相匹配的分页图和尺寸；仅提供 PDF 原文件时可查看文档，但不能保证精确定位。</p>
+<h3>错误处理与取消请求</h3>
+<pre class="code-block"><code class="language-js">import { AdpError } from &#39;@laiye-adp/sdk&#39;;
+
+try {
+  await client.documents.getExtract(&#39;YOUR_TASK_ID&#39;);
+} catch (error) {
+  if (!(error instanceof AdpError)) throw error;
+  console.error({ status: error.status, code: error.code, requestId: error.requestId });
+}
+</code></pre>
+<p><code>AdpError</code> 可包含 <code>message</code>、<code>status</code>、<code>code</code>、<code>requestId</code>、<code>retryAfter</code> 和原始 <code>response</code>。网络类错误码包括 <code>TIMEOUT</code>、<code>ABORTED</code> 和 <code>TRANSPORT_ERROR</code>；SDK 不会自动重试收费的 POST。方法末尾的选项支持 <code>{ signal }</code>，例如 <code>client.documents.getExtract(taskId, { signal: controller.signal })</code>。</p>
+<h3>SDK 方法与 OpenAPI 路径</h3>
+<p>除文件上传外，下表路径均以 <code>/open/agentic_doc_processor/{tenant}/v1</code> 为前缀，<code>tenant</code> 默认为 <code>laiye</code>。表中的方法接收 OpenAPI 字段名；业务请求参数请以对应接口定义为准。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>能力</th>
+<th>SDK 方法</th>
+<th>HTTP 方法和路径</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>文件上传</td>
+<td><code>files.upload</code></td>
+<td><code>POST /open/agentic_engine/laiye/files/upload</code></td>
+</tr>
+<tr>
+<td>文档解析</td>
+<td><code>documents.parse</code></td>
+<td><code>POST /app/doc/recognize</code></td>
+</tr>
+<tr>
+<td>异步解析</td>
+<td><code>documents.submitParse</code> / <code>getParse</code></td>
+<td><code>POST /app/doc/recognize/create/task</code>；<code>GET /app/doc/recognize/query/task/{task_id}</code></td>
+</tr>
+<tr>
+<td>应用抽取</td>
+<td><code>documents.extract</code></td>
+<td><code>POST /app/doc/extract</code></td>
+</tr>
+<tr>
+<td>异步抽取</td>
+<td><code>documents.submitExtract</code> / <code>getExtract</code></td>
+<td><code>POST /app/doc/extract/create/task</code>；<code>GET /app/doc/extract/query/task/{task_id}</code></td>
+</tr>
+<tr>
+<td>自定义字段抽取</td>
+<td><code>documents.extractDirect</code></td>
+<td><code>POST /app/doc/extract/direct-fast</code></td>
+</tr>
+<tr>
+<td>文档转换</td>
+<td><code>documents.convert</code> / <code>submitConversion</code> / <code>getConversion</code></td>
+<td><code>POST /doc/convert</code>；<code>POST /doc/convert/create/task</code>；<code>GET /doc/convert/query/task/{task_id}</code></td>
+</tr>
+<tr>
+<td>文档分类</td>
+<td><code>documents.classify</code> / <code>submitClassification</code> / <code>getClassification</code></td>
+<td><code>POST /app/doc/classify</code>；<code>POST /app/doc/classify/create/task</code>；<code>GET /app/doc/classify/query/task/{task_id}</code></td>
+</tr>
+<tr>
+<td>路由抽取</td>
+<td><code>documents.extractRouted</code> / <code>submitRoutedExtraction</code> / <code>getRoutedExtraction</code></td>
+<td><code>POST /app/doc/extract/routed</code>；<code>POST /app/doc/extract/routed/create/task</code>；<code>GET /app/doc/extract/routed/query/task/{task_id}</code></td>
+</tr>
+<tr>
+<td>国内发票验真</td>
+<td><code>documents.verifyInvoice</code></td>
+<td><code>POST /app/invoice/verify</code></td>
+</tr>
+<tr>
+<td>查询应用</td>
+<td><code>applications.list</code></td>
+<td><code>GET /app-list</code></td>
+</tr>
+<tr>
+<td>创建、修改、删除应用</td>
+<td><code>applications.create</code> / <code>update</code> / <code>delete</code></td>
+<td><code>POST /app-manage/create</code>；<code>POST /app-manage/update</code>；<code>POST /app-manage/delete</code></td>
+</tr>
+<tr>
+<td>应用配置与模板</td>
+<td><code>applications.getConfig</code> / <code>listTemplates</code></td>
+<td><code>POST /app-manage/config</code>；<code>GET /app-manage/templates</code></td>
+</tr>
+<tr>
+<td>字段推荐</td>
+<td><code>applications.recommendFields</code></td>
+<td><code>POST /app-manage/field-config/generate</code></td>
+</tr>
+<tr>
+<td>应用版本</td>
+<td><code>applications.publishVersion</code> / <code>deleteVersion</code></td>
+<td><code>POST /app-manage/version/publish</code>；<code>POST /app-manage/version/delete</code></td>
+</tr>
+<tr>
+<td>查询、提交审核</td>
+<td><code>collaboration.getTask</code> / <code>submitResult</code></td>
+<td><code>GET /collaboration/task/{task_id}</code>；<code>POST /collaboration/result/update</code></td>
+</tr>
+<tr>
+<td>Webhook 事件及订阅</td>
+<td><code>webhooks.listEvents</code> / <code>list</code></td>
+<td><code>GET /webhook/events</code>；<code>GET /webhook/list</code></td>
+</tr>
+<tr>
+<td>Webhook 管理与日志</td>
+<td><code>webhooks.create</code> / <code>update</code> / <code>delete</code> / <code>queryLogs</code></td>
+<td><code>POST /webhook/create</code>；<code>POST /webhook/update</code>；<code>POST /webhook/delete</code>；<code>POST /webhook/logs</code></td>
+</tr>
+<tr>
+<td>账号</td>
+<td><code>account.getPayment</code></td>
+<td><code>GET /user/payment</code></td>
+</tr>
+</tbody></table></div>
+<p>使用 <code>client.request(operationId, { body, query, path, signal })</code> 可调用 SDK 已收录的操作；具体操作字段以公开 OpenAPI 为准。</p>
+</section>
+        </div>
+      </div>
+      <footer class="docs-footer"><span>ADP 开发者文档</span><a href="/">前端组件与在线体验 →</a></footer>
+    </main>
+  </body>
+</html>

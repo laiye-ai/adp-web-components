@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ADP SDK viewer request",
+  "type": "object",
+  "properties": {
+    "version": { "const": 1 },
+    "action": { "enum": ["task.status", "viewer.result", "viewer.preview", "review.get", "review.submit"] },
+    "ref": {
+      "type": "object",
+      "properties": {
+        "kind": { "enum": ["parse", "extract", "collaboration"] },
+        "id": { "type": "string", "minLength": 1, "maxLength": 256, "pattern": "\\S" }
+      },
+      "required": ["kind", "id"]
+    },
+    "result": {
+      "type": "object",
+      "properties": {
+        "file_task_id": { "type": "string", "minLength": 1, "maxLength": 256 },
+        "collaboration_result": { "type": "array", "items": { "type": "object" } }
+      },
+      "required": ["file_task_id", "collaboration_result"]
+    }
+  },
+  "required": ["version", "action", "ref"],
+  "allOf": [
+    {
+      "if": { "properties": { "action": { "enum": ["review.get", "review.submit"] } } },
+      "then": { "properties": { "ref": { "properties": { "kind": { "const": "collaboration" }, "id": { "pattern": "^[A-Za-z0-9_-]{1,128}$" } } } } },
+      "else": { "properties": { "ref": { "properties": { "kind": { "enum": ["parse", "extract"] } } } } }
+    },
+    {
+      "if": { "properties": { "action": { "const": "review.submit" } } },
+      "then": { "required": ["result"] }
+    }
+  ]
+}
