@@ -9,6 +9,7 @@
     "./collaboration-review": "./collaboration-review.js"
   },
   "files": [
+    "LICENSE.docx",
     "document-viewer.js",
     "viewer.css",
     "markdown.js",
